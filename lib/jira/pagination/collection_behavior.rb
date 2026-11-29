@@ -52,6 +52,17 @@ module Jira
 
       private
 
+      # Follows an absolute `nextPage` link under the API its path names (platform or Agile),
+      # whether the link points at the site or at the OAuth gateway.
+      def get_by_link(link)
+        path = URI.parse(link).request_uri
+        agile = path.index(Request::UrlBuilder::AGILE_API_PATH)
+        return @client.agile_get(path[(agile + Request::UrlBuilder::AGILE_API_PATH.length)..]) if agile
+
+        platform = path.index(Request::UrlBuilder::PLATFORM_API_PATH)
+        @client.get(platform ? path[(platform + Request::UrlBuilder::PLATFORM_API_PATH.length)..] : path)
+      end
+
       def check_repeated_marker!(seen_markers, marker)
         return unless marker
         return unless seen_markers.key?(marker)
