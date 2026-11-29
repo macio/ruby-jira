@@ -119,5 +119,18 @@ RSpec.describe Jira::CursorPaginatedResponse do
       expect(page.next_page).to eq(next_page)
       expect(client).to have_received(:get).with("/worklog/deleted?since=10")
     end
+
+    it "requests an Agile nextPage URL under the Agile API path" do
+      page = described_class.new(
+        { lastPage: false, nextPage: "https://jira.atlassian.net/rest/agile/1.0/board/1/issue?cursor=x", values: [] }
+      )
+      client = instance_double(Jira::Request, api_request_path: "/rest/api/3")
+      page.client = client
+      allow(client).to receive(:agile_get).and_return(described_class.new({ lastPage: true, values: [] }))
+
+      page.next_page
+
+      expect(client).to have_received(:agile_get).with("/board/1/issue?cursor=x")
+    end
   end
 end

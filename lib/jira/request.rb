@@ -76,6 +76,10 @@ module Jira
       url_builder.api_request_path
     end
 
+    %w[get post put patch delete].each do |m|
+      define_method("agile_#{m}") { |path, opts = {}| execute_request(m, path, opts, api_path: UrlBuilder::AGILE_API_PATH) }
+    end
+
     private
 
     def execute_request(method, path, options, api_path: UrlBuilder::PLATFORM_API_PATH)
@@ -121,10 +125,6 @@ module Jira
         inject_pagination_parameter!(options: merged, method:, key:, value:)
         execute_request(method, path, merged, api_path:)
       end
-    end
-
-    %w[get post put patch delete].each do |m|
-      define_method("agile_#{m}") { |path, opts = {}| execute_request(m, path, opts, api_path: UrlBuilder::AGILE_API_PATH) }
     end
 
     def duplicate_request_options(options)

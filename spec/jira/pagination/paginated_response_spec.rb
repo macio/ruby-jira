@@ -153,6 +153,33 @@ RSpec.describe Jira::PaginatedResponse do
     end
   end
 
+  describe "#next_page with a nextPage link" do
+    let(:client) { instance_double(Jira::Request, api_request_path: "/rest/api/3") }
+    let(:next_page) { described_class.new({ values: [], startAt: 50, maxResults: 50, isLast: true }) }
+
+    def page_linking_to(link)
+      described_class.new({ values: [{ id: 1 }], startAt: 0, maxResults: 50, isLast: false, nextPage: link })
+        .tap { |page| page.client = client }
+    end
+
+    it "requests an Agile link under the Agile API path", :aggregate_failures do
+      allow(client).to receive(:agile_get).and_return(next_page)
+
+      result = page_linking_to("https://jira.atlassian.net/rest/agile/1.0/board?startAt=50").next_page
+
+      expect(result).to eq(next_page)
+      expect(client).to have_received(:agile_get).with("/board?startAt=50")
+    end
+
+    it "requests a platform link through an OAuth gateway under the platform API path" do
+      allow(client).to receive(:get).and_return(next_page)
+
+      page_linking_to("https://api.atlassian.com/ex/jira/cloud-1/rest/api/3/project/search?startAt=50").next_page
+
+      expect(client).to have_received(:get).with("/project/search?startAt=50")
+    end
+  end
+
   describe "#client_relative_path" do
     it "removes api base path from pagination link" do
       mock_client = instance_double(Jira::Request, api_request_path: "/rest/api/3")

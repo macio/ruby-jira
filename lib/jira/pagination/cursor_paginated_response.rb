@@ -85,12 +85,7 @@ module Jira
     def next_page_by_link
       raise Error::MissingCredentials, "client not set on CursorPaginatedResponse" unless @client
 
-      @client.get(client_relative_path(@next_page_url))
-    end
-
-    def client_relative_path(link)
-      client_endpoint_path = @client.api_request_path
-      URI.parse(link).request_uri.sub(client_endpoint_path, "")
+      get_by_link(@next_page_url)
     end
 
     def detect_items_array(body)

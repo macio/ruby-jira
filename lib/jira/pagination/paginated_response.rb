@@ -75,7 +75,7 @@ module Jira
     def next_page_by_link
       raise Error::MissingCredentials, "client not set on PaginatedResponse" unless @client
 
-      @client.get(client_relative_path(@next_page))
+      get_by_link(@next_page)
     end
 
     def detect_items(body)
