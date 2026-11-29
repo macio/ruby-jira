@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-11-29
+
+### Documentation
+
+- Drop CLI from the gemspec summary (#31) ([fc61a26](https://github.com/macio/ruby-jira/commit/fc61a2631ee7b53d2c5a6a1627a7a170feb12da6))
+- Describe the arrays create metadata responses actually return (#25) ([774c204](https://github.com/macio/ruby-jira/commit/774c2045d1af4a0c5709340fb4f74d07000e4da6))
+
+### Fixed
+
+- **breaking** Return nil for empty response bodies, as the docs state (#30) ([088c243](https://github.com/macio/ruby-jira/commit/088c243ae17171e74ada6f000d7ca824d0210886))
+- Leave request bodies out of the debug log (#29) ([af91d48](https://github.com/macio/ruby-jira/commit/af91d48bc482421e163bb6396d865a4503ac1ac9))
+- Send each client's User-Agent per request instead of on the shared class (#28) ([6ce9664](https://github.com/macio/ruby-jira/commit/6ce96644015d9fc6b8a28e6eacffa44eee37c8ec))
+- Follow Agile and OAuth gateway nextPage links under the right API path (#27) ([b689ed0](https://github.com/macio/ruby-jira/commit/b689ed06a9101953fe6f8a163c71efe1efa52129))
+- Reuse one client for module-level calls and keep refreshed OAuth tokens (#26) ([1e59c1c](https://github.com/macio/ruby-jira/commit/1e59c1c091d8fe33a0d77e27609702563df96cd2))
+
 ## [0.6.0] - 2026-11-27
 
 ### Added
@@ -64,6 +79,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add initial ruby-jira Jira API client gem ([09c7c53](https://github.com/macio/ruby-jira/commit/09c7c5302cec9ccd079d85f0c46466f53775e9da))
 
+[0.7.0]: https://github.com/macio/ruby-jira/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/macio/ruby-jira/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/macio/ruby-jira/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/macio/ruby-jira/compare/v0.3.0...v0.4.0
