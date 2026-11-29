@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "logger"
+require "stringio"
 
 RSpec.describe Jira::Request do
   subject(:request) { described_class.new }
@@ -381,6 +383,25 @@ RSpec.describe Jira::Request do
       expect { request.get("/project/TEST") }.to raise_error(Jira::Error::TooManyRequests)
       expect(a_request(:get, path)).to have_been_made.times(3)
       expect(Kernel).to have_received(:sleep).with(1.0).twice
+    end
+  end
+
+  describe "request logging" do
+    let(:log) { StringIO.new }
+
+    before do
+      Jira.logger = Logger.new(log)
+      stub_request(:post, "https://jira.atlassian.net/rest/api/3/issue?notifyUsers=false").to_return(body: "{}")
+    end
+
+    after { Jira.logger = nil }
+
+    it "logs the method, path and query but not the body", :aggregate_failures do
+      request.post("/issue", query: { notifyUsers: false }, body: { fields: { summary: "Secret summary" } })
+
+      expect(log.string).to include("POST /issue")
+      expect(log.string).to include("notifyUsers")
+      expect(log.string).not_to include("Secret summary")
     end
   end
 end
