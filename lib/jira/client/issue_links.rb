@@ -13,7 +13,7 @@ module Jira
       # @url https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/#api-rest-api-3-issuelink-post
       #
       # @param payload [Hash] Link payload with :type, :inwardIssue, :outwardIssue and optional :comment
-      # @return [Hash]
+      # @return [nil]
       def create_issue_link(payload = {})
         post("/issueLink", body: payload)
       end
@@ -33,7 +33,7 @@ module Jira
       # @url https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/#api-rest-api-3-issuelink-linkid-delete
       #
       # @param link_id [Integer, String] The ID of the issue link
-      # @return [Hash]
+      # @return [nil]
       def delete_issue_link(link_id)
         delete("/issueLink/#{url_encode(link_id)}")
       end

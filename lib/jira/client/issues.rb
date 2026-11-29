@@ -44,7 +44,7 @@ module Jira
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param payload [Hash] Issue payload
       # @param options [Hash] Query parameters
-      # @return [Hash]
+      # @return [Hash, nil] The updated issue with `returnIssue: true`, otherwise nil (HTTP 204)
       def edit_issue(issue_id_or_key, payload = {}, options = {})
         put("/issue/#{url_encode(issue_id_or_key)}", body: payload, query: options)
       end

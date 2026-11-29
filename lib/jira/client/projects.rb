@@ -53,7 +53,7 @@ module Jira
       # @url https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-projects/#api-rest-api-3-project-projectidorkey-delete
       #
       # @param project_id_or_key [Integer, String] Project ID or key
-      # @return [Hash]
+      # @return [nil]
       def delete_project(project_id_or_key)
         delete("/project/#{url_encode(project_id_or_key)}")
       end

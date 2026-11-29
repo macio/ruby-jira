@@ -42,7 +42,7 @@ module Jira
       # @url https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-project-versions/#api-rest-api-3-version-id-delete
       #
       # @param id [Integer, String] The ID of the version
-      # @return [Hash]
+      # @return [nil]
       def delete_version(id)
         delete("/version/#{url_encode(id)}")
       end

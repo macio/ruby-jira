@@ -36,14 +36,15 @@ RSpec.describe Jira::Client do
   end
 
   describe ".delete_version" do
-    it "deletes a version" do
+    it "deletes a version and returns nil", :aggregate_failures do
       stub_request(:delete, "#{Jira.endpoint}/rest/api/3/version/10000")
         .with(headers: { "Authorization" => basic_authorization_value })
         .to_return(status: 204, body: "")
 
-      Jira.delete_version(10_000)
+      result = Jira.delete_version(10_000)
 
       expect(a_request(:delete, "#{Jira.endpoint}/rest/api/3/version/10000")).to have_been_made
+      expect(result).to be_nil
     end
   end
 

@@ -45,7 +45,7 @@ module Jira
       #
       # @param name [String] The name of the group
       # @param account_id [String] The account ID of the user
-      # @return [Hash]
+      # @return [nil]
       def remove_user_from_group(name, account_id)
         delete("/group/user", query: { groupname: name, accountId: account_id })
       end
