@@ -85,7 +85,7 @@ module Jira
     def execute_request(method, path, options, api_path: UrlBuilder::PLATFORM_API_PATH)
       params = params_builder.build(options)
       retries_left = retries_left_for(params)
-      log "#{method.upcase} #{path} #{options.inspect}"
+      log "#{method.upcase} #{path} query=#{options[:query].inspect}"
       result = perform_request_with_retry(method, path, params, retries_left, api_path:)
       log "→ #{result.class}"
       setup_pagination_fetcher!(result, method, path, options, api_path:)
