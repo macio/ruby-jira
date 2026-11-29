@@ -50,6 +50,7 @@ module Jira
       def build(options)
         params = options.dup
         merge_httparty_config!(params)
+        add_user_agent_header!(params)
         add_authorization_header!(params) unless params[:unauthenticated]
         serialize_json_body!(params)
         params
@@ -59,6 +60,14 @@ module Jira
 
       def merge_httparty_config!(params)
         params.merge!(@request.httparty) if @request.httparty
+      end
+
+      # Set per request, not on the HTTParty class, so clients with different user agents do not overwrite each other.
+      def add_user_agent_header!(params)
+        user_agent = @request.user_agent if @request.respond_to?(:user_agent)
+        return if user_agent.to_s.empty?
+
+        params[:headers] = { "User-Agent" => user_agent }.merge(params[:headers] || {})
       end
 
       def add_authorization_header!(params)

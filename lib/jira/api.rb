@@ -14,7 +14,6 @@ module Jira
       end
 
       request_defaults
-      self.class.headers "User-Agent" => user_agent
     end
   end
 end
