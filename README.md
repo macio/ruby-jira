@@ -64,6 +64,8 @@ Jira.configure do |config|
 end
 ```
 
+Atlassian rotates refresh tokens. Module-level calls (`Jira.myself`) share one client and copy refreshed tokens back to the configuration, so read `Jira.oauth_refresh_token` after a call and store it for the next process. A client created with `Jira.client` keeps its tokens on the client instance (`client.oauth_refresh_token`).
+
 ### OAuth 2.0 - service account (`client_credentials` grant)
 
 ```ruby

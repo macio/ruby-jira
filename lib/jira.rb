@@ -25,14 +25,21 @@ module Jira
   end
 
   def self.method_missing(method, ...)
-    return super unless client.respond_to?(method)
+    return super unless facade_client.respond_to?(method)
 
-    client.send(method, ...)
+    facade_client.send(method, ...)
   end
 
   def self.respond_to_missing?(method_name, include_private = false)
-    client.respond_to?(method_name) || super
+    facade_client.respond_to?(method_name) || super
   end
+
+  # Module-level calls share one client, so OAuth tokens it refreshes are reused by the next call.
+  # Configuration setters drop it (see Jira::Configuration).
+  def self.facade_client
+    @facade_client ||= Jira::Client.new.tap { |client| client.oauth_token_callback = method(:store_oauth_tokens) }
+  end
+  private_class_method :facade_client
 
   # Delegate to HTTParty.http_proxy
   def self.http_proxy(address = nil, port = nil, username = nil, password = nil) # rubocop:disable Metrics/ParameterLists
