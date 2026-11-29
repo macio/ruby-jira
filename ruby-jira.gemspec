@@ -8,7 +8,7 @@ Gem::Specification.new do |spec|
   spec.authors = ["Maciej Kozak"]
   spec.email = ["maciej.kozak@gmail.com"]
 
-  spec.summary = "Ruby client and CLI for Jira Cloud API"
+  spec.summary = "Ruby client for the Jira Cloud REST API v3 and Agile API"
   spec.description = "A Ruby wrapper for Jira Cloud API"
   spec.homepage = "https://github.com/macio/ruby-jira"
   spec.license = "BSD-2-Clause"
