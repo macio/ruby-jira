@@ -42,7 +42,7 @@ module Jira
       # @url https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-project-components/#api-rest-api-3-component-id-delete
       #
       # @param id [Integer, String] The ID of the component
-      # @return [Hash]
+      # @return [nil]
       def delete_component(id)
         delete("/component/#{url_encode(id)}")
       end

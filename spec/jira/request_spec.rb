@@ -48,6 +48,11 @@ RSpec.describe Jira::Request do
 
       expect(described_class.parse(body)).to be_a(Jira::PaginatedResponse)
     end
+
+    it "returns nil for an empty body", :aggregate_failures do
+      expect(described_class.parse("")).to be_nil
+      expect(described_class.parse(nil)).to be_nil
+    end
   end
 
   describe "#request_defaults" do

@@ -53,7 +53,7 @@ module Jira
       # @url https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-attachments/#api-rest-api-3-attachment-id-delete
       #
       # @param id [Integer, String] The ID of the attachment
-      # @return [Hash]
+      # @return [nil]
       def delete_attachment(id)
         delete("/attachment/#{url_encode(id)}")
       end

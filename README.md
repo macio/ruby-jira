@@ -369,7 +369,7 @@ Jira.issue_link(link_id)
 Jira.delete_issue_link(link_id)
 ```
 
-`create_issue_link` returns an empty body with HTTP 201.
+Methods whose response has no body (HTTP 204, or HTTP 201 for `create_issue_link`) return `nil`.
 
 ### Atlassian Document Format (ADF)
 

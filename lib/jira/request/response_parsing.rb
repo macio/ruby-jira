@@ -4,7 +4,10 @@ module Jira
   class Request
     class ResponseParser
       class << self
+        # Returns nil for an empty body (e.g. HTTP 204).
         def parse(body)
+          return nil if body.nil? || body.empty?
+
           decoded = decode(body)
           paginated = parse_paginated(decoded)
           return paginated if paginated
