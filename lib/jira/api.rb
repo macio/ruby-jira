@@ -5,6 +5,9 @@ module Jira
   class API < Request
     attr_accessor(*Configuration::VALID_OPTIONS_KEYS)
 
+    # Called with the new tokens after an OAuth refresh; set by module-level calls (`Jira.myself`).
+    attr_accessor :oauth_token_callback
+
     # Creates a new API.
     # @raise [Jira::Error::MissingCredentials]
     def initialize(options = {}) # rubocop:disable Lint/MissingSuper

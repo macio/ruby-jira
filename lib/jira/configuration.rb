@@ -12,6 +12,7 @@ module Jira
       email
       api_token
       oauth_access_token
+      oauth_access_token_expires_at
       oauth_client_id
       oauth_client_secret
       oauth_refresh_token
@@ -31,7 +32,33 @@ module Jira
     DEFAULT_RATELIMIT_MAX_DELAY = 30.0
     DEFAULT_OAUTH_TOKEN_ENDPOINT = "https://auth.atlassian.com/oauth/token"
 
-    attr_accessor(*VALID_OPTIONS_KEYS)
+    attr_reader(*VALID_OPTIONS_KEYS)
+
+    # Every setter drops the client reused by module-level calls (`Jira.myself`),
+    # so the next call builds one from the changed configuration.
+    VALID_OPTIONS_KEYS.each do |key|
+      define_method("#{key}=") do |value|
+        instance_variable_set("@#{key}", value)
+        @facade_client = nil
+      end
+    end
+
+    # A new access token makes the expiry of the previous one meaningless.
+    def oauth_access_token=(value)
+      @oauth_access_token = value
+      @oauth_access_token_expires_at = nil
+      @facade_client = nil
+    end
+
+    # Stores tokens refreshed by the client behind module-level calls, so a rotated refresh
+    # token can be read from `Jira.oauth_refresh_token`. Unlike the setters, keeps that client.
+    #
+    # @return [void]
+    def store_oauth_tokens(access_token:, refresh_token:, expires_at:)
+      @oauth_access_token = access_token
+      @oauth_refresh_token = refresh_token
+      @oauth_access_token_expires_at = expires_at
+    end
 
     def self.extended(base)
       base.reset

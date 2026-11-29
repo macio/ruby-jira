@@ -156,6 +156,17 @@ module Jira
         @request.oauth_access_token = token
         @request.oauth_refresh_token = body[:refresh_token] if body[:refresh_token]
         update_oauth_expiry(body[:expires_in])
+        notify_token_callback
+      end
+
+      def notify_token_callback
+        return unless @request.respond_to?(:oauth_token_callback)
+
+        @request.oauth_token_callback&.call(
+          access_token:  @request.oauth_access_token,
+          refresh_token: @request.oauth_refresh_token,
+          expires_at:    @request.oauth_access_token_expires_at
+        )
       end
 
       def update_oauth_expiry(expires_in)
