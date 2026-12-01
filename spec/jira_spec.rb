@@ -23,13 +23,6 @@ RSpec.describe Jira do
       stub_request(:get, %r{/ex/jira/cloud-\d/rest/api/3/myself}).to_return(body: "{}")
     end
 
-    after do
-      described_class.reset
-      described_class.endpoint = "https://jira.atlassian.net"
-      described_class.email = "user@example.com"
-      described_class.api_token = "secret"
-    end
-
     it "reuse one client, so the OAuth token is fetched once" do
       3.times { described_class.myself }
 

@@ -399,8 +399,6 @@ RSpec.describe Jira::Request do
       stub_request(:post, "https://jira.atlassian.net/rest/api/3/issue?notifyUsers=false").to_return(body: "{}")
     end
 
-    after { Jira.logger = nil }
-
     it "logs the method, path and query but not the body", :aggregate_failures do
       request.post("/issue", query: { notifyUsers: false }, body: { fields: { summary: "Secret summary" } })
 

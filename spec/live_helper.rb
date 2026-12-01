@@ -74,7 +74,7 @@ RSpec.configure do |config|
     Jira::Live.preflight!
     Jira::Live::RunScope.sweep_stale!(project: Jira::Live::PROJECT_KEY)
   ensure
-    WebMock.disable_net_connect!
+    WebMock.disable_net_connect!(allow_localhost: true)
   end
 
   config.before(:all, :live) do
@@ -82,5 +82,5 @@ RSpec.configure do |config|
     WebMock.allow_net_connect!
   end
 
-  config.after(:all, :live) { WebMock.disable_net_connect! }
+  config.after(:all, :live) { WebMock.disable_net_connect!(allow_localhost: true) }
 end

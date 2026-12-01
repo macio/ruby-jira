@@ -12,6 +12,8 @@ require "base64"
 require "jira"
 require "webmock/rspec"
 
+WebMock.disable_net_connect!(allow_localhost: true)
+
 def load_fixture(name)
   fixture_name, extension = name.split(".", 2)
   File.new(File.dirname(__FILE__) + "/fixtures/#{fixture_name}.#{extension || "json"}", "r:UTF-8")
@@ -29,12 +31,21 @@ end
 RSpec.configure do |config|
   config.example_status_persistence_file_path = ".rspec_status"
   config.disable_monkey_patching!
+  config.order = :random
+  Kernel.srand config.seed
 
   config.expect_with :rspec do |expectations|
     expectations.syntax = :expect
   end
 
-  config.before(:all) do
+  config.mock_with :rspec do |mocks|
+    mocks.verify_partial_doubles = true
+  end
+
+  config.before do |example|
+    next if example.metadata[:live]
+
+    Jira.reset
     Jira.endpoint = "https://jira.atlassian.net"
     Jira.auth_type = :basic
     Jira.email = "user@example.com"
