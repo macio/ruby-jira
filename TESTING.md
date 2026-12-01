@@ -42,7 +42,7 @@ Requirements, checked before the first live example runs:
 
 ## Writing tests for a new or changed endpoint
 
-1. Implement the method in `lib/jira/client/<resource>.rb` with its `@url` doc link.
+1. Implement the method in `lib/jira/client/<resource>.rb` with its `@see` doc link.
 2. Write `spec/jira/client/<resource>_live_spec.rb`:
    - `require "live_helper"` at the top.
    - Call the method against the test instance and assert the gem's contract: return type, the keys the gem and its docs rely on, and the effect of writes (read the data back).

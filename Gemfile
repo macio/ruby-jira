@@ -16,6 +16,7 @@ group :development, :test do
   gem "shoulda-matchers", require: false
   gem "simplecov", require: false
   gem "webmock", require: false
+  gem "yard-lint", require: false
 end
 
 group :development do

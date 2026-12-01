@@ -15,7 +15,7 @@ module Jira
     # Jira posts a JSON body with `webhookEvent`, the `issue`, the acting `user`
     # and, for updates, a `changelog`.
     #
-    # @url https://developer.atlassian.com/cloud/jira/platform/webhooks/
+    # @see https://developer.atlassian.com/cloud/jira/platform/webhooks/
     Event = Data.define(:webhook_event, :issue, :user, :changelog, :timestamp) do
       # @param body [String, Hash] Raw JSON body or an already decoded hash
       # @return [Jira::Webhook::Event, Hash] An Event for issue created/updated; the decoded hash otherwise
