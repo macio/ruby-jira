@@ -9,7 +9,7 @@ module Jira
       end
 
       def method_missing(name, *, &)
-        return @array.send(name, *, &) if @array.respond_to?(name)
+        return @array.public_send(name, *, &) if @array.respond_to?(name)
 
         super
       end

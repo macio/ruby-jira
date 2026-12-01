@@ -146,7 +146,7 @@ module Jira
     end
 
     def perform_request(method, path, params, api_path: UrlBuilder::PLATFORM_API_PATH)
-      self.class.send(method, build_url(path, api_path:), params)
+      self.class.public_send(method, build_url(path, api_path:), params)
     end
 
     def retries_left_for(params)

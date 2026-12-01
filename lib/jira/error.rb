@@ -133,7 +133,7 @@ module Jira
         POSSIBLE_MESSAGE_KEYS.each do |candidate|
           next unless response.respond_to?(candidate)
 
-          value = response.send(candidate)
+          value = response.public_send(candidate)
           return value if present_value?(value)
         end
 

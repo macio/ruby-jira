@@ -68,7 +68,7 @@ module Jira
 
     def options
       VALID_OPTIONS_KEYS.to_h do |key|
-        [key, send(key)]
+        [key, public_send(key)]
       end
     end
 

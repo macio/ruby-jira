@@ -13,7 +13,7 @@ module Jira
     def initialize(options = {}) # rubocop:disable Lint/MissingSuper
       options = Jira.options.merge(options)
       Configuration::VALID_OPTIONS_KEYS.each do |key|
-        send("#{key}=", options[key]) if options.key?(key)
+        public_send("#{key}=", options[key]) if options.key?(key)
       end
 
       request_defaults

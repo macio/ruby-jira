@@ -28,7 +28,7 @@ module Jira
   def self.method_missing(method, ...)
     return super unless facade_client.respond_to?(method)
 
-    facade_client.send(method, ...)
+    facade_client.public_send(method, ...)
   end
 
   def self.respond_to_missing?(method_name, include_private = false)
