@@ -5,6 +5,27 @@ RSpec.describe Jira do
     expect(Jira::VERSION).not_to be_nil
   end
 
+  describe ".actions" do
+    subject(:actions) { described_class.actions }
+
+    it "lists the methods of every API module, including those whose name contains an HTTP verb" do
+      expect(actions).to include(:myself, :search_issues_jql_post, :board_epic_issues)
+    end
+
+    it "leaves out configuration accessors and HTTP helpers" do
+      expect(actions).to(be_none { |name| %i[endpoint= email api_token get post agile_get url_encode].include?(name) })
+    end
+  end
+
+  describe ".respond_to?" do
+    it "answers without a configured endpoint", :aggregate_failures do
+      described_class.endpoint = nil
+
+      expect(described_class.respond_to?(:myself)).to be(true)
+      expect(described_class.respond_to?(:no_such_method)).to be(false)
+    end
+  end
+
   describe "module-level calls" do
     let(:token_endpoint) { Jira::Configuration::DEFAULT_OAUTH_TOKEN_ENDPOINT }
 

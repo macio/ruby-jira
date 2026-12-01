@@ -26,13 +26,13 @@ module Jira
   end
 
   def self.method_missing(method, ...)
-    return super unless facade_client.respond_to?(method)
+    return super unless Jira::Client.public_method_defined?(method)
 
     facade_client.public_send(method, ...)
   end
 
   def self.respond_to_missing?(method_name, include_private = false)
-    facade_client.respond_to?(method_name) || super
+    Jira::Client.public_method_defined?(method_name) || super
   end
 
   # Module-level calls share one client, so OAuth tokens it refreshes are reused by the next call.
@@ -50,28 +50,7 @@ module Jira
   # Returns an unsorted array of available client methods.
   #
   # @return [Array<Symbol>]
-  def self.actions # rubocop:disable Metrics/MethodLength
-    hidden = Regexp.union(
-      /endpoint/,
-      /auth_type/,
-      /email/,
-      /api_token/,
-      /oauth_access_token/,
-      /oauth_client_id/,
-      /oauth_client_secret/,
-      /oauth_refresh_token/,
-      /oauth_grant_type/,
-      /oauth_token_endpoint/,
-      /cloud_id/,
-      /user_agent/,
-      /get/,
-      /post/,
-      /put/,
-      /patch/,
-      /\Adelete\z/,
-      /validate\z/,
-      /httparty/
-    )
-    (Jira::Client.instance_methods - Object.methods).reject { |method_name| method_name[hidden] }
+  def self.actions
+    Jira::Client.actions
   end
 end
