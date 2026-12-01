@@ -254,6 +254,10 @@ RSpec.describe Jira::Request do
     end
   end
 
+  it_behaves_like "a loggable" do
+    let(:loggable) { request }
+  end
+
   describe "request logging" do
     let(:log) { StringIO.new }
 
