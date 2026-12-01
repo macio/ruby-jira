@@ -10,7 +10,8 @@ module Jira
 
     # Creates a new API.
     # @raise [Jira::Error::MissingCredentials]
-    def initialize(options = {}) # rubocop:disable Lint/MissingSuper
+    def initialize(options = {})
+      super()
       options = Jira.options.merge(options)
       Configuration::VALID_OPTIONS_KEYS.each do |key|
         public_send("#{key}=", options[key]) if options.key?(key)

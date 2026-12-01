@@ -43,9 +43,9 @@ module Jira
   end
   private_class_method :facade_client
 
-  # Delegate to HTTParty.http_proxy
-  def self.http_proxy(address = nil, port = nil, username = nil, password = nil) # rubocop:disable Metrics/ParameterLists
-    Jira::Request.http_proxy(address, port, username, password)
+  # Delegate to HTTParty.http_proxy(address, port, username, password)
+  def self.http_proxy(...)
+    Jira::Request.http_proxy(...)
   end
 
   # Returns an unsorted array of available client methods.
