@@ -4,7 +4,6 @@ require "simplecov"
 
 SimpleCov.start
 
-require "base64"
 require "jira"
 require "webmock/rspec"
 
@@ -20,7 +19,7 @@ def fixture_json(name)
 end
 
 def basic_authorization_value(email = Jira.email, api_token = Jira.api_token)
-  credentials = Base64.strict_encode64("#{email}:#{api_token}")
+  credentials = ["#{email}:#{api_token}"].pack("m0")
   "Basic #{credentials}"
 end
 

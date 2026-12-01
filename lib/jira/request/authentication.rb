@@ -49,6 +49,9 @@ module Jira
     end
 
     class Authenticator
+      # Pack directive for RFC 4648 base64 without line breaks. The base64 gem became a bundled gem
+      # in Ruby 3.4, so it would have to be a runtime dependency just to call strict_encode64.
+      BASE64_NO_LINE_BREAKS = "m0"
       OAUTH_TOKEN_EXPIRY_BUFFER = 30
       SUPPORTED_OAUTH_GRANT_TYPES = %w[client_credentials refresh_token].freeze
       OAUTH_MISSING_CREDENTIALS_MESSAGE = [
@@ -81,7 +84,7 @@ module Jira
         case auth_type
         when :basic
           validate_basic_auth!
-          credentials = Base64.strict_encode64("#{@request.email}:#{@request.api_token}")
+          credentials = ["#{@request.email}:#{@request.api_token}"].pack(BASE64_NO_LINE_BREAKS)
           { "Authorization" => "Basic #{credentials}" }
         when :oauth2
           validate_oauth2_auth!
