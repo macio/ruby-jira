@@ -1,12 +1,16 @@
 # frozen_string_literal: true
 
 module Jira
+  # Namespace of the errors raised by the gem; all inherit from {Jira::Error::Base}
   module Error
     # Base class for all Jira errors.
     class Base < StandardError; end
 
     # Raised when API endpoint credentials not configured.
     class MissingCredentials < Base; end
+
+    # Raised when a JIRA_* environment variable holds a value that cannot be parsed.
+    class InvalidConfiguration < Base; end
 
     # Raised when impossible to parse response body.
     class Parsing < Base; end
@@ -16,23 +20,28 @@ module Jira
 
     # Custom error class for rescuing from HTTP response errors.
     class ResponseError < Base
+      # Keys, in priority order, under which Jira may put the error text
       POSSIBLE_MESSAGE_KEYS = %i[message error_description error].freeze
 
+      # Build the error from the failed HTTP response
+      #
+      # @param response [HTTParty::Response] response with a 4xx or 5xx status
       def initialize(response)
         @response = response
         super(build_error_message)
       end
 
-      # Status code returned in the HTTP response.
+      # Status code returned in the HTTP response
       #
       # @return [Integer]
       def response_status
         @response.code
       end
 
-      # Body content returned in the HTTP response
+      # Error text taken from the parsed response body
       #
-      # @return [String]
+      # @return [String, Jira::ObjectifiedHash, Array, nil] the `message` entry of a Hash body; otherwise the
+      #   parsed body itself (String, Array or other parsed value), or nil when the body is empty
       def response_message
         parsed_response = @response.parsed_response
         return parsed_response[:message] || parsed_response["message"] if parsed_response.is_a?(Hash)
@@ -53,7 +62,7 @@ module Jira
 
       private
 
-      # Human friendly message.
+      # Human friendly message
       #
       # @return [String]
       def build_error_message
@@ -64,14 +73,14 @@ module Jira
           "Request URI: #{@response.request.base_uri}#{@response.request.path}"
       end
 
-      # Error keys vary across the API, find the first available key and return it.
+      # Error keys vary across the API, find the first available key and return it
       def check_error_keys(response)
         return hash_message(response) if response.is_a?(Hash)
 
         object_message(response)
       end
 
-      # Parse the body based on the classification of the body content type.
+      # Parse the body based on the classification of the body content type
       #
       # @return [Object]
       def classified_response
@@ -81,10 +90,11 @@ module Jira
           @response.parsed_response
         end
       rescue Jira::Error::Parsing
+        # Building the message must not hide the HTTP error behind a parsing error; use the raw body.
         @response.to_s
       end
 
-      # Handle error response message in case of nested hashes.
+      # Handle error response message in case of nested hashes
       def handle_message(message)
         case message
         when Hash
@@ -129,7 +139,7 @@ module Jira
         POSSIBLE_MESSAGE_KEYS.each do |candidate|
           next unless response.respond_to?(candidate)
 
-          value = response.send(candidate)
+          value = response.public_send(candidate)
           return value if present_value?(value)
         end
 
@@ -158,6 +168,7 @@ module Jira
 
     # Raised when API endpoint returns the HTTP status code 410 (the endpoint has been removed).
     class Gone < ResponseError
+      # Advice appended to the message, because Atlassian removed several v3 endpoints
       MIGRATION_HINT = "This endpoint was removed by Atlassian. For JQL search use search_issues_jql (GET /search/jql)."
 
       private
@@ -194,6 +205,7 @@ module Jira
     # Raised when API endpoint returns the HTTP status code 522.
     class ConnectionTimedOut < ResponseError; end
 
+    # HTTP status codes mapped to the error class raised for them
     STATUS_MAPPINGS = {
       400 => BadRequest,
       401 => Unauthorized,
@@ -211,7 +223,7 @@ module Jira
       522 => ConnectionTimedOut
     }.freeze
 
-    # Returns error class that should be raised for this response. Returns nil
+    # Return error class that should be raised for this response. Returns nil
     # if the response status code is not 4xx or 5xx.
     #
     # @param response [HTTParty::Response] The response object.

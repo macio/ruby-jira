@@ -4,45 +4,41 @@ module Jira
   class Client
     # Defines methods related to links between issues.
     #
-    # @url https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/
+    # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/
     module IssueLinks
-      # Creates a link between two issues
+      # Create a link between two issues
       #
       # The response has an empty body (HTTP 201).
       #
-      # @url https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/#api-rest-api-3-issuelink-post
-      #
       # @param payload [Hash] Link payload with :type, :inwardIssue, :outwardIssue and optional :comment
       # @return [nil]
+      # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/#api-rest-api-3-issuelink-post
       def create_issue_link(payload = {})
         post("/issueLink", body: payload)
       end
 
-      # Returns an issue link by ID
-      #
-      # @url https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/#api-rest-api-3-issuelink-linkid-get
+      # Return an issue link by ID
       #
       # @param link_id [Integer, String] The ID of the issue link
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
+      # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/#api-rest-api-3-issuelink-linkid-get
       def issue_link(link_id)
         get("/issueLink/#{url_encode(link_id)}")
       end
 
-      # Deletes an issue link
-      #
-      # @url https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/#api-rest-api-3-issuelink-linkid-delete
+      # Delete an issue link
       #
       # @param link_id [Integer, String] The ID of the issue link
       # @return [nil]
+      # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/#api-rest-api-3-issuelink-linkid-delete
       def delete_issue_link(link_id)
         delete("/issueLink/#{url_encode(link_id)}")
       end
 
-      # Returns all issue link types. The items are under the `issueLinkTypes` key.
+      # Return all issue link types. The items are under the `issueLinkTypes` key.
       #
-      # @url https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-link-types/#api-rest-api-3-issuelinktype-get
-      #
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
+      # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-link-types/#api-rest-api-3-issuelinktype-get
       def issue_link_types
         get("/issueLinkType")
       end

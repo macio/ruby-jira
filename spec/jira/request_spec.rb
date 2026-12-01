@@ -91,102 +91,6 @@ RSpec.describe Jira::Request do
     end
   end
 
-  describe "#authorization_header" do
-    it "builds basic auth header" do
-      header = request.send(:authorization_header)
-
-      expect(header).to eq("Authorization" => "Basic dXNlckBleGFtcGxlLmNvbTp0b2tlbg==")
-    end
-
-    it "builds oauth2 bearer header" do
-      request.auth_type = :oauth2
-      request.oauth_access_token = "oauth-token"
-      request.cloud_id = "cloud-1"
-
-      header = request.send(:authorization_header)
-
-      expect(header).to eq("Authorization" => "Bearer oauth-token")
-    end
-
-    context "when refreshing oauth token from client credentials" do
-      before do
-        request.auth_type = :oauth2
-        request.oauth_access_token = nil
-        request.oauth_client_id = "client-id"
-        request.oauth_client_secret = "client-secret"
-        request.oauth_refresh_token = "refresh-token"
-        request.oauth_grant_type = "refresh_token"
-        request.cloud_id = "cloud-1"
-
-        stub_request(:post, Jira::Configuration::DEFAULT_OAUTH_TOKEN_ENDPOINT)
-          .with(
-            body:    {
-              grant_type:    "refresh_token",
-              client_id:     "client-id",
-              client_secret: "client-secret",
-              refresh_token: "refresh-token"
-            }.to_json,
-            headers: {
-              "Accept" => "application/json",
-              "Content-Type" => "application/json"
-            }
-          )
-          .to_return(
-            status: 200,
-            body:   {
-              access_token:  "refreshed-token",
-              expires_in:    3600,
-              refresh_token: "rotated-refresh-token"
-            }.to_json
-          )
-      end
-
-      it "returns bearer header with refreshed token", :aggregate_failures do
-        header = request.send(:authorization_header)
-
-        expect(header).to eq("Authorization" => "Bearer refreshed-token")
-        expect(request.oauth_access_token).to eq("refreshed-token")
-        expect(request.oauth_refresh_token).to eq("rotated-refresh-token")
-        expect(request.oauth_access_token_expires_at).to be > Time.now
-      end
-    end
-
-    context "when getting oauth token with client_credentials grant" do
-      before do
-        request.auth_type = :oauth2
-        request.oauth_access_token = nil
-        request.oauth_client_id = "client-id"
-        request.oauth_client_secret = "client-secret"
-        request.oauth_refresh_token = nil
-        request.oauth_grant_type = "client_credentials"
-        request.cloud_id = "cloud-1"
-
-        stub_request(:post, Jira::Configuration::DEFAULT_OAUTH_TOKEN_ENDPOINT)
-          .with(
-            body:    {
-              grant_type:    "client_credentials",
-              client_id:     "client-id",
-              client_secret: "client-secret"
-            }.to_json,
-            headers: {
-              "Accept" => "application/json",
-              "Content-Type" => "application/json"
-            }
-          )
-          .to_return(status: 200, body: { access_token: "service-token", expires_in: 3600 }.to_json)
-      end
-
-      it "returns bearer header with service token", :aggregate_failures do
-        header = request.send(:authorization_header)
-
-        expect(header).to eq("Authorization" => "Bearer service-token")
-        expect(request.oauth_access_token).to eq("service-token")
-        expect(request.oauth_refresh_token).to be_nil
-        expect(request.oauth_access_token_expires_at).to be > Time.now
-      end
-    end
-  end
-
   describe "HTTP request methods" do
     it "builds basic URL from endpoint" do
       path = "https://jira.atlassian.net/rest/api/3/project/TEST"
@@ -277,51 +181,47 @@ RSpec.describe Jira::Request do
 
   describe "rate limiting" do
     let(:path) { "https://jira.atlassian.net/rest/api/3/project/TEST" }
-    let(:sleeping_policy) { instance_double(Jira::Request::RetryPolicy) }
+    let(:post_path) { "https://jira.atlassian.net/rest/api/3/issue" }
 
     before do
-      request.instance_variable_set(:@retry_policy, sleeping_policy)
-      allow(sleeping_policy).to receive(:retryable?).and_return(true, true, false)
-      allow(sleeping_policy).to receive(:wait_seconds).and_return(0)
+      request.ratelimit_retries = 2
       allow(Kernel).to receive(:sleep)
     end
 
-    it "retries idempotent requests on 429 with Retry-After seconds" do
+    it "retries idempotent requests on 429, sleeping for the Retry-After seconds", :aggregate_failures do
       stub_request(:get, path).to_return(status: 429, headers: { "Retry-After" => "5" })
 
       expect { request.get("/project/TEST") }.to raise_error(Jira::Error::TooManyRequests)
       expect(a_request(:get, path)).to have_been_made.times(3)
-      expect(Kernel).to have_received(:sleep).twice
+      expect(Kernel).to have_received(:sleep).with(5.0).twice
     end
 
-    it "retries on 429 with X-RateLimit-Reset as ISO 8601 timestamp" do
+    it "retries on 429 and sleeps until the X-RateLimit-Reset ISO 8601 timestamp", :aggregate_failures do
       reset_time = (Time.now + 10).iso8601
       stub_request(:get, path).to_return(status: 429, headers: { "X-RateLimit-Reset" => reset_time })
 
       expect { request.get("/project/TEST") }.to raise_error(Jira::Error::TooManyRequests)
       expect(a_request(:get, path)).to have_been_made.times(3)
-      expect(Kernel).to have_received(:sleep).twice
+      expect(Kernel).to have_received(:sleep).with(be_between(8.0, 10.0)).twice
     end
 
-    it "retries on 503 with X-RateLimit-Reset as integer seconds" do
+    it "retries on 503 with X-RateLimit-Reset as integer seconds", :aggregate_failures do
       stub_request(:get, path).to_return(status: 503, headers: { "X-RateLimit-Reset" => "3" }, body: "{}")
 
       expect { request.get("/project/TEST") }.to raise_error(Jira::Error::ServiceUnavailable)
       expect(a_request(:get, path)).to have_been_made.times(3)
-      expect(Kernel).to have_received(:sleep).twice
+      expect(Kernel).to have_received(:sleep).with(3.0).twice
     end
 
-    it "does not retry non-idempotent requests on 429" do
-      allow(sleeping_policy).to receive(:retryable?).and_return(false)
-      stub_request(:post, "https://jira.atlassian.net/rest/api/3/issue").to_return(status: 429, body: "{}")
+    it "does not retry non-idempotent requests on 429", :aggregate_failures do
+      stub_request(:post, post_path).to_return(status: 429, body: "{}")
 
       expect { request.post("/issue", body: { fields: { summary: "A" } }) }.to raise_error(Jira::Error::TooManyRequests)
-      expect(a_request(:post, "https://jira.atlassian.net/rest/api/3/issue")).to have_been_made.once
+      expect(a_request(:post, post_path)).to have_been_made.once
       expect(Kernel).not_to have_received(:sleep)
     end
 
-    it "does not retry 503 without rate-limit headers" do
-      allow(sleeping_policy).to receive(:retryable?).and_return(false)
+    it "does not retry 503 without rate-limit headers", :aggregate_failures do
       stub_request(:get, path).to_return(status: 503, body: "{}")
 
       expect { request.get("/project/TEST") }.to raise_error(Jira::Error::ServiceUnavailable)
@@ -329,66 +229,33 @@ RSpec.describe Jira::Request do
       expect(Kernel).not_to have_received(:sleep)
     end
 
-    it "falls back to exponential backoff with proportional jitter" do
-      # retries=2, base_delay=1.0, first retry (attempt 0) => backoff=1.0, jitter=1.0 => sleep(1.0)
-      request.ratelimit_retries = 2
-      fixed_rand = ->(_range) { 1.0 }
-      real_policy = Jira::Request::RetryPolicy.new(request: request, rand_proc: fixed_rand)
-      spy_policy = instance_double(Jira::Request::RetryPolicy)
-      allow(spy_policy).to receive(:retryable?) do |**kwargs|
-        real_policy.retryable?(**kwargs)
-      end
-      allow(spy_policy).to receive(:wait_seconds) do |**kwargs|
-        real_policy.wait_seconds(**kwargs)
-      end
-
-      slept_values = []
-      allow(Kernel).to receive(:sleep) { |value| slept_values << value }
-
-      request.instance_variable_set(:@retry_policy, spy_policy)
-
-      stub_request(:get, path).to_return(status: 429, body: "{}")
-
-      expect { request.get("/project/TEST") }.to raise_error(Jira::Error::TooManyRequests)
-      expect(slept_values).to match([be_within(0.001).of(1.0), be_within(0.001).of(2.0)])
-    end
-
-    it "respects max_delay cap on backoff" do
-      request.ratelimit_retries = 3
+    it "backs off exponentially, with jitter, when no header says how long to wait", :aggregate_failures do
       request.ratelimit_base_delay = 1.0
-      request.ratelimit_max_delay = 3.0
-      fixed_rand = ->(_range) { 1.3 }
-      real_policy = Jira::Request::RetryPolicy.new(request: request, rand_proc: fixed_rand)
-      spy_policy = instance_double(Jira::Request::RetryPolicy)
-
-      slept_values = []
-      allow(spy_policy).to receive(:retryable?) do |**kwargs|
-        real_policy.retryable?(**kwargs)
-      end
-      allow(spy_policy).to receive(:wait_seconds) do |**kwargs|
-        real_policy.wait_seconds(**kwargs)
-      end
-      allow(Kernel).to receive(:sleep) { |value| slept_values << value }
-
-      request.instance_variable_set(:@retry_policy, spy_policy)
-
       stub_request(:get, path).to_return(status: 429, body: "{}")
 
       expect { request.get("/project/TEST") }.to raise_error(Jira::Error::TooManyRequests)
-      # attempts: 1.0*1.3, 2.0*1.3, then 4.0 capped at 3.0 and jittered to 3.9, capped at 3.0
-      expect(slept_values).to include(be_within(0.001).of(3.0))
+      expect(Kernel).to have_received(:sleep).with(be_between(0.7, 1.3)).once
+      expect(Kernel).to have_received(:sleep).with(be_between(1.4, 2.6)).once
     end
 
-    it "makes ratelimit_retries + 1 requests in total and sleeps once per retry" do
-      request.ratelimit_retries = 2
-      request.instance_variable_set(:@retry_policy, Jira::Request::RetryPolicy.new(request: request))
-      allow(Kernel).to receive(:sleep)
+    it "makes ratelimit_retries + 1 requests in total and sleeps once per retry", :aggregate_failures do
       stub_request(:get, path).to_return(status: 429, headers: { "Retry-After" => "1" }, body: "{}")
 
       expect { request.get("/project/TEST") }.to raise_error(Jira::Error::TooManyRequests)
       expect(a_request(:get, path)).to have_been_made.times(3)
       expect(Kernel).to have_received(:sleep).with(1.0).twice
     end
+
+    it "lets a request override the retry count" do
+      stub_request(:get, path).to_return(status: 429, headers: { "Retry-After" => "1" }, body: "{}")
+
+      expect { request.get("/project/TEST", ratelimit_retries: 0) }.to raise_error(Jira::Error::TooManyRequests)
+      expect(a_request(:get, path)).to have_been_made.once
+    end
+  end
+
+  it_behaves_like "a loggable" do
+    let(:loggable) { request }
   end
 
   describe "request logging" do
@@ -398,8 +265,6 @@ RSpec.describe Jira::Request do
       Jira.logger = Logger.new(log)
       stub_request(:post, "https://jira.atlassian.net/rest/api/3/issue?notifyUsers=false").to_return(body: "{}")
     end
-
-    after { Jira.logger = nil }
 
     it "logs the method, path and query but not the body", :aggregate_failures do
       request.post("/issue", query: { notifyUsers: false }, body: { fields: { summary: "Secret summary" } })

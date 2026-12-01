@@ -2,20 +2,36 @@
 
 module Jira
   class Request
+    # Build full request URLs for the configured site or the Atlassian OAuth gateway
     class UrlBuilder
+      # Gateway base URL used for :oauth2 authentication, followed by the cloud id
       OAUTH_API_BASE = "https://api.atlassian.com/ex/jira"
+
+      # Path prefix of the Jira platform REST API
       PLATFORM_API_PATH = "/rest/api/3"
+
+      # Path prefix of the Jira Software (Agile) REST API
       AGILE_API_PATH = "/rest/agile/1.0"
 
+      # @param request [Jira::Request] request object providing +endpoint+ and +cloud_id+
+      # @param authenticator [Authenticator] decides between the site URL and the OAuth gateway
       def initialize(request:, authenticator:)
         @request = request
         @authenticator = authenticator
       end
 
+      # Build the absolute URL for a resource path
+      #
+      # @param path [String, #to_s] resource path, with or without a leading slash
+      # @param api_path [String] API prefix, {PLATFORM_API_PATH} or {AGILE_API_PATH}
+      # @return [String]
       def build(path, api_path: PLATFORM_API_PATH)
         "#{base_url_for(api_path)}#{normalize_path(path)}"
       end
 
+      # Path component of the platform API base URL
+      #
+      # @return [String] e.g. +/rest/api/3+ for basic auth or +/ex/jira/<cloud_id>/rest/api/3+ for OAuth
       def api_request_path
         URI.parse(base_url_for(PLATFORM_API_PATH)).request_uri
       end
@@ -41,12 +57,23 @@ module Jira
       end
     end
 
+    # Turn user-supplied options into HTTParty options with headers and a serialized body
     class ParamsBuilder
+      # @param request [Jira::Request] request object providing +httparty+ overrides and an optional +user_agent+
+      # @param authenticator [Authenticator] source of the +Authorization+ header
       def initialize(request:, authenticator:)
         @request = request
         @authenticator = authenticator
       end
 
+      # Prepare HTTParty options for a single request without mutating the input
+      #
+      # Adds the User-Agent and authorization headers (the latter skipped when +:unauthenticated+ is set)
+      # and serializes a Hash +:body+ to JSON unless +:multipart+ is true.
+      #
+      # @param options [Hash{Symbol => Object}] options passed to the API call (+:query+, +:body+, +:headers+, ...)
+      # @return [Hash{Symbol => Object}] options ready to hand to HTTParty
+      # @raise [Jira::Error::MissingCredentials] if authentication credentials are missing or cannot be refreshed
       def build(options)
         params = options.dup
         merge_httparty_config!(params)
@@ -62,7 +89,7 @@ module Jira
         params.merge!(@request.httparty) if @request.httparty
       end
 
-      # Set per request, not on the HTTParty class, so clients with different user agents do not overwrite each other.
+      # Set per request, not on the HTTParty class, so clients with different user agents do not overwrite each other
       def add_user_agent_header!(params)
         user_agent = @request.user_agent if @request.respond_to?(:user_agent)
         return if user_agent.to_s.empty?

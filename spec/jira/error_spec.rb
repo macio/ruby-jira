@@ -2,155 +2,105 @@
 
 require "spec_helper"
 
-TestObject = Struct.new(:message, :error_description, :error, :embed_entity, :password)
-
-class FakeResponse
-  attr_accessor :code, :parsed_response, :request, :body, :headers, :options, :error_code
-
-  def initialize(attrs = {})
-    @code = attrs[:code]
-    @parsed_response = attrs[:parsed_response]
-    @request = attrs[:request]
-    @body = attrs[:body]
-    @headers = attrs.fetch(:headers, {})
-    @options = attrs.fetch(:options, {})
-    @error_code = attrs[:error_code]
-  end
-
-  def to_s = @body.to_s
-end
-
 RSpec.describe Jira::Error::ResponseError do
   let(:request_double) do
-    Struct.new(:base_uri, :path, :options).new("https://jira.atlassian.net/api/v3", "/foo", {})
+    instance_double(HTTParty::Request, base_uri: "https://jira.atlassian.net/api/v3", path: "/foo")
   end
 
-  let(:expected_messages) do
-    [
-      %r{Server responded with code \d+, message: Displayed message. Request URI: https://jira.atlassian.net/api/v3/foo},
-      %r{Server responded with code \d+, message: Displayed error_description. Request URI: https://jira.atlassian.net/api/v3/foo},
-      %r{Server responded with code \d+, message: Displayed error. Request URI: https://jira.atlassian.net/api/v3/foo},
-      %r{Server\ responded\ with\ code\ \d+,\ message:\ 'embed_entity'\ \(foo:\ bar\)\ \(sna:\ fu\),
-         \ 'password'\ too\ short.\ Request\ URI:\ https://jira.atlassian.net/api/v3/foo}x,
-      %r{Server responded with code \d+, message: First message. Second message.. Request URI: https://jira.atlassian.net/api/v3/foo},
-      %r{Server responded with code \d+, message: 'error' Spam detected. Request URI: https://jira.atlassian.net/api/v3/foo}
-    ]
+  let(:payload_class) do
+    Struct.new(:message, :error_description, :error, :embed_entity, :password, keyword_init: true)
   end
 
-  # Set up some response scenarios to test.
-  [
-    { code:            401,
-      parsed_response: TestObject.new(
-        message:           "Displayed message",
-        error_description: "should not be displayed",
-        error:             "also will not be displayed"
-      ) },
-    { code:            404,
-      parsed_response: TestObject.new(
-        error_description: "Displayed error_description",
-        error:             "also will not be displayed"
-      ) },
-    { code:            401,
-      parsed_response: TestObject.new(error: "Displayed error") },
-    { code:            500,
-      parsed_response: TestObject.new(embed_entity: { foo: ["bar"], sna: ["fu"] }, password: ["too short"]) },
-    { code:            403,
-      parsed_response: ["First message.", "Second message."] },
-    { code:            400,
-      parsed_response: TestObject.new(message: { error: "Spam detected" }) }
+  def response_with(code: 400, parsed_response: nil, body: "", headers: {})
+    instance_double(
+      HTTParty::Response,
+      code:            code,
+      parsed_response: parsed_response,
+      body:            body,
+      headers:         headers,
+      request:         request_double,
+      to_s:            body
+    )
+  end
 
-  ].each_with_index do |data, index|
-    it "returns the expected message" do
-      response_double = FakeResponse.new(**data, request: request_double)
-      expect(described_class.new(response_double).message).to match expected_messages[index]
+  def message_for(status, text)
+    "Server responded with code #{status}, message: #{text}. Request URI: https://jira.atlassian.net/api/v3/foo"
+  end
+
+  describe "#message" do
+    {
+      "prefers message over error_description and error" =>
+        [401, { message: "Displayed message", error_description: "hidden", error: "hidden" }, "Displayed message"],
+      "falls back to error_description when message is missing" =>
+        [404, { error_description: "Displayed error_description", error: "hidden" }, "Displayed error_description"],
+      "falls back to error when it is the only key" =>
+        [401, { error: "Displayed error" }, "Displayed error"],
+      "formats nested hash fields sorted by key" =>
+        [500, { embed_entity: { foo: ["bar"], sna: ["fu"] }, password: ["too short"] },
+         "'embed_entity' (foo: bar) (sna: fu), 'password' too short"],
+      "joins an array of messages with a space" =>
+        [403, ["First message.", "Second message."], "First message. Second message."],
+      "formats a hash nested under message" =>
+        [400, { message: { error: "Spam detected" } }, "'error' Spam detected"]
+    }.each do |description, (status, payload, text)|
+      it description do
+        parsed = payload.is_a?(Hash) ? payload_class.new(**payload) : payload
+
+        expect(described_class.new(response_with(code: status, parsed_response: parsed)).message)
+          .to eq(message_for(status, text))
+      end
     end
-  end
 
-  it "builds an error message from text" do
-    headers = { "content-type" => "text/plain" }
-    response_double = FakeResponse.new(
-      body:            "Retry text",
-      parsed_response: { message: "Retry hash" },
-      code:            429,
-      options:         {},
-      headers:         headers,
-      request:         request_double
-    )
-    expect(described_class.new(response_double).send(:build_error_message)).to include("Retry text")
-  end
-
-  it "builds an error message from parsed json" do
-    headers = { "content-type" => "application/json" }
-    response_double = FakeResponse.new(
-      body:            "Retry later",
-      parsed_response: { message: "Retry hash" },
-      code:            429,
-      options:         {},
-      headers:         headers,
-      request:         request_double
-    )
-    expect(described_class.new(response_double).send(:build_error_message)).to include("Retry hash")
-  end
-
-  describe "parsing errors" do
-    let(:headers) { { "content-type" => "application/json" } }
-    let(:response_double) do
-      FakeResponse.new(
-        body:    "Retry text",
-        code:    status,
-        options: {},
-        headers: headers,
-        request: request_double
+    it "uses the plain text body for a text/plain response" do
+      response = response_with(
+        code:            429,
+        body:            "Retry text",
+        parsed_response: { message: "Retry hash" },
+        headers:         { "content-type" => "text/plain" }
       )
-    end
-    let(:status) { 429 }
 
-    before do
-      allow(response_double).to receive(:parsed_response)
-        .and_raise(Jira::Error::Parsing)
+      expect(described_class.new(response).message).to eq(message_for(429, "Retry text"))
     end
 
-    it "builds an error message from text" do
-      expect(described_class.new(response_double).send(:build_error_message)).to include("Retry text")
+    it "uses the parsed message for a JSON response" do
+      response = response_with(
+        code:            429,
+        body:            "Retry later",
+        parsed_response: { message: "Retry hash" },
+        headers:         { "content-type" => "application/json" }
+      )
+
+      expect(described_class.new(response).message).to eq(message_for(429, "Retry hash"))
+    end
+
+    it "falls back to the raw body when the body cannot be parsed" do
+      response = response_with(code: 429, body: "Retry text", headers: { "content-type" => "application/json" })
+      allow(response).to receive(:parsed_response).and_raise(Jira::Error::Parsing)
+
+      expect(described_class.new(response).message).to eq(message_for(429, "Retry text"))
     end
   end
 
   describe "#error_code" do
     it "returns the value when available" do
+      response_class = Struct.new(:code, :parsed_response, :request, :body, :headers, :error_code) do
+        def to_s = body.to_s
+      end
       headers = { "content-type" => "application/json" }
-      response_double = FakeResponse.new(
-        body:            "Retry later",
-        parsed_response: { message: "Retry hash" },
-        code:            400,
-        error_code:      "conflict",
-        options:         {},
-        headers:         headers,
-        request:         request_double
-      )
+      response = response_class.new(400, { message: "Retry hash" }, request_double, "Retry later", headers, "conflict")
 
-      expect(described_class.new(response_double).error_code).to eq "conflict"
+      expect(described_class.new(response).error_code).to eq "conflict"
     end
 
-    it "returns nothing when unavailable" do
-      response_without_error_code = Struct.new(:code, :parsed_response, :request, :body, :headers, :options) do
-        def to_s = body.to_s
-      end.new(
-        400,
-        { message: "Retry hash" },
-        request_double,
-        "Retry later",
-        { "content-type" => "application/json" },
-        {}
-      )
+    it "returns an empty string when the response has none" do
+      response = response_with(parsed_response: { message: "Retry hash" }, body: "Retry later")
 
-      expect(described_class.new(response_without_error_code).error_code).to eq ""
+      expect(described_class.new(response).error_code).to eq ""
     end
   end
 
   describe "Gone (HTTP 410)" do
-    let(:gone_response) do
-      FakeResponse.new(code: 410, parsed_response: { errorMessages: ["removed"] }, request: request_double, body: "")
-    end
+    let(:gone_response) { response_with(code: 410, parsed_response: { errorMessages: ["removed"] }) }
 
     it "is mapped from status 410" do
       expect(Jira::Error.klass(gone_response)).to eq(Jira::Error::Gone)

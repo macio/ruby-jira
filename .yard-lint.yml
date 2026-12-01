@@ -1,0 +1,51 @@
+# YARD documentation lint, authoritative for method and class docs under lib/.
+# Run: bundle exec yard-lint lib
+# yard-lint takes a single PATH; extra arguments are ignored.
+
+AllValidators:
+  YardOptions: [] # public methods only
+  FailOnSeverity: warning
+  Exclude:
+    - 'spec/**/*'
+    - 'examples/**/*'
+    - 'bin/**/*'
+    - 'vendor/**/*'
+
+Documentation/UndocumentedObjects:
+  Enabled: true
+
+Documentation/UndocumentedMethodArguments:
+  Enabled: true
+  CheckParameterNames: true
+
+# Client methods take an open-ended `options = {}` of Jira query parameters that differ per endpoint
+# and are described by the @see link to Atlassian's reference, so enumerating them with @option
+# would duplicate (and drift from) that reference.
+Documentation/UndocumentedOptions:
+  Enabled: false
+
+Documentation/UndocumentedBooleanMethods:
+  Enabled: true
+
+Tags/Order:
+  Enabled: true
+
+Tags/TypeSyntax:
+  Enabled: true
+
+Tags/InvalidTypes:
+  Enabled: true
+  StrictConstantNames: false
+
+Tags/OptionTags:
+  Enabled: false
+
+Tags/MeaninglessTag:
+  Enabled: true
+
+Tags/TagTypePosition:
+  Enabled: true
+  EnforcedStyle: type_after_name
+
+Tags/ApiTags:
+  Enabled: false

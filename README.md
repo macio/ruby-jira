@@ -588,6 +588,10 @@ Jira.http_proxy("proxy.example.com", 8080, "user", "pass")
 | `ratelimit_max_delay`  | `JIRA_RATELIMIT_MAX_DELAY`  | `30.0`                                   |
 | `logger`               | —                           | `nil`                                    |
 
+An unset or empty variable falls back to its default. A malformed value (for example
+`JIRA_RATELIMIT_RETRIES=abc`) raises `Jira::Error::InvalidConfiguration` when the gem loads, instead
+of being replaced by the default.
+
 ## Error handling
 
 ```ruby

@@ -5,10 +5,10 @@ module Jira
   #
   # Jira v3 expects ADF for rich-text fields such as issue descriptions and comment bodies.
   #
-  # @url https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/
+  # @see https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/
   module ADF
     class << self
-      # Converts plain text into an ADF document.
+      # Convert plain text into an ADF document
       #
       # Blank lines separate paragraphs. A single newline inside a paragraph becomes a hardBreak node.
       # Empty input produces a document with no content.

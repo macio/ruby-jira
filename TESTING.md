@@ -42,7 +42,7 @@ Requirements, checked before the first live example runs:
 
 ## Writing tests for a new or changed endpoint
 
-1. Implement the method in `lib/jira/client/<resource>.rb` with its `@url` doc link.
+1. Implement the method in `lib/jira/client/<resource>.rb` with its `@see` doc link.
 2. Write `spec/jira/client/<resource>_live_spec.rb`:
    - `require "live_helper"` at the top.
    - Call the method against the test instance and assert the gem's contract: return type, the keys the gem and its docs rely on, and the effect of writes (read the data back).
@@ -74,9 +74,17 @@ Edge cases that cannot be recorded (errors, `429` with `Retry-After`, multi-page
 - At the start of every live run, `RunScope.sweep_stale!` deletes data older than one hour, left behind by interrupted runs: labelled issues, and versions and components whose name starts with the run prefix. Issues are matched by label, not by summary, because Jira indexes `ruby-jira-live-<time>` as one token and a text search does not find it. Filters are not swept; an interrupted run can leave one behind.
 - Live specs confirm deletion with `GET` (expecting `404`), not with JQL, because the search index can lag behind.
 
+## Spec layout
+
+- Examples run in random order with verified partial doubles, so specs must not depend on each other. Reproduce a failure with `bundle exec rspec --seed N`, and find the order-dependent pair with `--bisect`.
+- A global hook resets `Jira` to a known configuration before every non-live example, so a spec never needs its own cleanup for it.
+- `spec/support/helpers` holds the shared helpers (`load_fixture`, `fixture_json`, `stub_get`/`a_get` and their `agile_` variants); `spec/support/shared_examples` holds contracts that more than one class must satisfy (`"a paginated collection"`, `"a loggable"`). A behavior shared by two classes is tested once there and included with `it_behaves_like`, not copied per class.
+- `spec/support/live` is loaded only by the live specs through `spec/live_helper.rb`.
+- Test public behavior. Do not call private methods with `send` or set instance variables; reach the behavior through the public API or a constructor argument.
+
 ## Coverage
 
-The coverage minimum (`spec/spec_helper.rb`) is enforced only when `CI` is set, which GitHub Actions does. Local partial runs, including `rake live`, do not fail on coverage. Live runs are reported under the command name `RSpec live`, so SimpleCov merges them with a unit run made within its merge timeout (10 minutes by default). CI coverage comes from unit specs only, so every method with a live spec also needs a unit spec.
+The coverage minimum (`.simplecov`) is enforced only when `CI` is set, which GitHub Actions does. Local partial runs, including `rake live`, do not fail on coverage. Live runs are reported under the command name `RSpec live`, so SimpleCov merges them with a unit run made within its merge timeout (10 minutes by default). CI coverage comes from unit specs only, so every method with a live spec also needs a unit spec.
 
 ## Limitations
 

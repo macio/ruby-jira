@@ -12,6 +12,7 @@ require "uri"
 require_relative "support/live/sanitizer"
 require_relative "support/live/run_scope"
 require_relative "support/live/fixture_recorder"
+require_relative "support/live/waiting"
 
 SimpleCov.command_name "RSpec live"
 Dotenv.load(File.expand_path("../.env", __dir__))
@@ -65,6 +66,7 @@ end
 RSpec.configure do |config|
   config.define_derived_metadata(file_path: /_live_spec\.rb\z/) { |metadata| metadata[:live] = true }
   config.include Jira::Live::FixtureRecorder, :live
+  config.include Jira::Live::Waiting, :live
 
   config.before(:suite) do
     next unless RSpec.world.example_groups.any? { |group| group.metadata[:live] }
@@ -74,7 +76,7 @@ RSpec.configure do |config|
     Jira::Live.preflight!
     Jira::Live::RunScope.sweep_stale!(project: Jira::Live::PROJECT_KEY)
   ensure
-    WebMock.disable_net_connect!
+    WebMock.disable_net_connect!(allow_localhost: true)
   end
 
   config.before(:all, :live) do
@@ -82,5 +84,5 @@ RSpec.configure do |config|
     WebMock.allow_net_connect!
   end
 
-  config.after(:all, :live) { WebMock.disable_net_connect! }
+  config.after(:all, :live) { WebMock.disable_net_connect!(allow_localhost: true) }
 end

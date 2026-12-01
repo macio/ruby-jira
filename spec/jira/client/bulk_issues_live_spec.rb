@@ -9,14 +9,10 @@ RSpec.describe Jira::Client do
   after { scope.cleanup! }
 
   # The gem has no method for the bulk queue, so the task is polled through the raw client.
-  def wait_for_bulk_task(task_id, timeout: 60)
-    deadline = Time.now + timeout
-    loop do
+  def wait_for_bulk_task(task_id)
+    wait_until("bulk task #{task_id} to finish") do
       task = Jira.client.get("/bulk/queue/#{task_id}")
-      return task if final_statuses.include?(task[:status])
-      raise "Bulk task #{task_id} still #{task[:status]} after #{timeout}s" if Time.now > deadline
-
-      Kernel.sleep(2)
+      task if final_statuses.include?(task[:status])
     end
   end
 
