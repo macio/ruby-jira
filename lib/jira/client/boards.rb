@@ -135,7 +135,7 @@ module Jira
       #
       # @param board_id [Integer] The ID of the board
       # @param issues [Array<String>] List of issue keys or IDs
-      # @return [nil]
+      # @return [Jira::ObjectifiedHash, nil] nil on success (HTTP 204); the per-issue results when some fail (HTTP 207)
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/#api-rest-agile-1-0-board-boardid-issue-post
       def move_issues_to_board(board_id, issues:)
         agile_post("/board/#{board_id}/issue", body: { issues: issues })

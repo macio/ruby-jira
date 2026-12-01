@@ -39,7 +39,7 @@ module Jira
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param payload [Hash] Issue payload
       # @param options [Hash] Query parameters
-      # @return [Hash, nil] The updated issue with `returnIssue: true`, otherwise nil (HTTP 204)
+      # @return [Jira::ObjectifiedHash, nil] The updated issue with `returnIssue: true`, otherwise nil (HTTP 204)
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-put
       def edit_issue(issue_id_or_key, payload = {}, options = {})
         put("/issue/#{url_encode(issue_id_or_key)}", body: payload, query: options)

@@ -28,7 +28,7 @@ module Jira
       # Archive a project
       #
       # @param project_id_or_key [Integer, String] Project ID or key
-      # @return [Jira::ObjectifiedHash]
+      # @return [nil] HTTP 204, the API returns no body
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-projects/#api-rest-api-3-project-projectidorkey-archive-post
       def archive_project(project_id_or_key)
         post("/project/#{url_encode(project_id_or_key)}/archive")

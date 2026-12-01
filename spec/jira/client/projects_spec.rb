@@ -38,11 +38,10 @@ RSpec.describe Jira::Client do
   end
 
   describe ".archive_project" do
-    it "archives project by key" do
-      stub_post("/project/TEST/archive", "empty")
+    it "archives project by key and returns nothing, as the API answers 204", :aggregate_failures do
+      stub_post("/project/TEST/archive", "empty", status_code: 204)
 
-      Jira.archive_project("TEST")
-
+      expect(Jira.archive_project("TEST")).to be_nil
       expect(a_post("/project/TEST/archive")).to have_been_made
     end
   end

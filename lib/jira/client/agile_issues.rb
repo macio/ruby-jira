@@ -12,7 +12,7 @@ module Jira
       # Rank issues before or after a given issue
       #
       # @param payload [Hash] Rank payload (issues:, rankBeforeIssue:, rankAfterIssue:, rankCustomFieldId:)
-      # @return [nil]
+      # @return [Jira::ObjectifiedHash, nil] nil on success (HTTP 204); the per-issue results when some fail (HTTP 207)
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-issue/#api-rest-agile-1-0-issue-rank-put
       def rank_issues(payload = {})
         agile_put("/issue/rank", body: payload)
