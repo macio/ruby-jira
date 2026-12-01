@@ -52,7 +52,7 @@ module Jira
     def next_page
       return nil unless has_next_page?
       return next_page_by_link unless @next_page_url.to_s.empty?
-      raise Error::MissingCredentials, "next_page_fetcher not set on CursorPaginatedResponse" unless @next_page_fetcher
+      raise Error::Pagination, "next_page_fetcher not set on CursorPaginatedResponse" unless @next_page_fetcher
 
       @next_page_fetcher.call(next_page_locator)
     end
@@ -83,7 +83,7 @@ module Jira
     end
 
     def next_page_by_link
-      raise Error::MissingCredentials, "client not set on CursorPaginatedResponse" unless @client
+      raise Error::Pagination, "client not set on CursorPaginatedResponse" unless @client
 
       get_by_link(@next_page_url)
     end

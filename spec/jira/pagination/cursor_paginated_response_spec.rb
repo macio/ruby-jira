@@ -52,7 +52,7 @@ RSpec.describe Jira::CursorPaginatedResponse do
 
   describe "#next_page" do
     it "raises when fetcher is not set" do
-      expect { response.next_page }.to raise_error(Jira::Error::MissingCredentials, /next_page_fetcher/)
+      expect { response.next_page }.to raise_error(Jira::Error::Pagination, /next_page_fetcher/)
     end
 
     it "calls the fetcher with the token" do
