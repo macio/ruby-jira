@@ -60,6 +60,7 @@ git status  # must be clean
 # 1a. Run the checks locally - the release workflow runs them too, but a local run is faster to fix
 bundle exec rspec
 bundle exec rubocop
+bundle exec yard-lint lib
 
 # 2. Bump the version in lib/jira/version.rb
 #    Follow Semantic Versioning (see below):
