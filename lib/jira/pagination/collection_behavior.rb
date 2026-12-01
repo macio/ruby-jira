@@ -18,19 +18,16 @@ module Jira
         super || @array.respond_to?(method_name, include_private)
       end
 
-      def each_page # rubocop:disable Metrics/MethodLength
+      def each_page
         return enum_for(:each_page) unless block_given?
 
+        guard = ProgressGuard.new
         current = self
-        seen_markers = {}
         loop do
           yield current
-          break unless current.has_next_page?
+          break unless current.next_page?
 
-          marker = current.pagination_progress_marker
-          check_repeated_marker!(seen_markers, marker)
-          seen_markers[marker] = true if marker
-          current = next_page_with_progress_check(current, marker)
+          current = guard.next_page!(current)
         end
       end
 
@@ -61,22 +58,6 @@ module Jira
 
         platform = path.index(Request::UrlBuilder::PLATFORM_API_PATH)
         @client.get(platform ? path[(platform + Request::UrlBuilder::PLATFORM_API_PATH.length)..] : path)
-      end
-
-      def check_repeated_marker!(seen_markers, marker)
-        return unless marker
-        return unless seen_markers.key?(marker)
-
-        raise Error::Pagination, "pagination cursor repeated: #{marker.inspect}"
-      end
-
-      def next_page_with_progress_check(current, marker)
-        next_page = current.next_page
-        raise Error::Pagination, "pagination returned nil page" unless next_page
-        return next_page unless marker
-        return next_page unless next_page.pagination_progress_marker == marker
-
-        raise Error::Pagination, "pagination did not advance from #{marker.inspect}"
       end
     end
   end
