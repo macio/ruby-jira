@@ -84,6 +84,7 @@ module Jira
           @response.parsed_response
         end
       rescue Jira::Error::Parsing
+        # Building the message must not hide the HTTP error behind a parsing error; use the raw body.
         @response.to_s
       end
 

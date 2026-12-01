@@ -23,6 +23,9 @@ module Jira
       # Jitter range recommended by Atlassian docs: multiply backoff by factor in [0.7, 1.3].
       JITTER_RANGE = (0.7..1.3)
 
+      # Date formats of the rate-limit headers, tried in order: ISO 8601 (Jira Cloud), then HTTP date.
+      DATETIME_PARSERS = [Time.method(:iso8601), Time.method(:httpdate)].freeze
+
       def initialize(request:, rand_proc: method(:rand))
         @request = request
         @rand_proc = rand_proc
@@ -74,22 +77,31 @@ module Jira
       #   - ISO 8601 datetime:    "2024-01-15T10:30:00.000Z"  (Jira Cloud standard)
       #   - HTTP date:            "Mon, 15 Jan 2024 10:30:00 GMT"
       def parse_seconds_or_timestamp(value)
-        numeric = Float(value)
+        numeric = Float(value, exception: false)
+        return parse_datetime_string(value.to_s) if numeric.nil?
         return numeric if numeric < UNIX_TIMESTAMP_THRESHOLD
 
-        [numeric - Time.now.to_f, 0.0].max
-      rescue ArgumentError, TypeError
-        parse_datetime_string(value.to_s)
+        seconds_until(numeric)
       end
 
       def parse_datetime_string(value)
-        [Time.iso8601(value).to_f - Time.now.to_f, 0.0].max
-      rescue ArgumentError
-        begin
-          [Time.httpdate(value).to_f - Time.now.to_f, 0.0].max
-        rescue ArgumentError
-          nil
+        DATETIME_PARSERS.each do |parser|
+          time = parse_time(parser, value)
+          return seconds_until(time.to_f) if time
         end
+        nil
+      end
+
+      # Header values come in several formats: a value one parser rejects may suit the next, and one
+      # that no parser accepts is not an error, the caller falls back to exponential backoff.
+      def parse_time(parser, value)
+        parser.call(value)
+      rescue ArgumentError
+        nil
+      end
+
+      def seconds_until(epoch)
+        [epoch - Time.now.to_f, 0.0].max
       end
 
       # Exponential backoff with proportional jitter, per Atlassian recommendations:
