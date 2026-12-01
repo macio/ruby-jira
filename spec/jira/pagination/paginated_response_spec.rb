@@ -42,13 +42,6 @@ RSpec.describe Jira::PaginatedResponse do
     end
   end
 
-  describe "array-like behavior" do
-    it "delegates array methods" do
-      expect(paginated_response.map { |value| value * 2 }).to eq([2, 4, 6, 8])
-      expect(paginated_response.select { |value| value > 2 }).to eq([3, 4])
-    end
-  end
-
   describe "pagination status methods" do
     it "returns first and last page status" do
       expect(paginated_response.first_page?).to be(true)
@@ -60,67 +53,6 @@ RSpec.describe Jira::PaginatedResponse do
       expect(paginated_response.has_first_page?).to eq(paginated_response.first_page?)
       expect(paginated_response.has_last_page?).to eq(paginated_response.last_page?)
       expect(paginated_response.has_next_page?).to eq(paginated_response.next_page?)
-    end
-  end
-
-  describe "#each_page" do
-    let(:first_hash) do
-      { isLast: false, nextPage: "https://jira.atlassian.net/rest/api/3/project/search?startAt=4",
-        total: 6, maxResults: 4, startAt: 0, values: [1, 2, 3, 4] }
-    end
-    let(:second_hash) { { isLast: true, total: 6, maxResults: 4, startAt: 4, values: [5, 6] } }
-    let(:first_page) { described_class.new(first_hash) }
-    let(:second_page) { described_class.new(second_hash) }
-    let(:mock_client) { instance_double(Jira::Request, api_request_path: "/rest/api/3") }
-
-    before do
-      first_page.client = mock_client
-      allow(mock_client).to receive(:get).and_return(second_page)
-    end
-
-    it "iterates through pages" do
-      expect { |block| first_page.each_page(&block) }
-        .to yield_successive_args(first_page, second_page)
-    end
-  end
-
-  describe "#auto_paginate" do
-    let(:first_hash) do
-      { isLast: false, nextPage: "https://jira.atlassian.net/rest/api/3/project/search?startAt=4",
-        total: 6, maxResults: 4, startAt: 0, values: [1, 2, 3, 4] }
-    end
-    let(:second_hash) { { isLast: true, total: 6, maxResults: 4, startAt: 4, values: [5, 6] } }
-    let(:first_page) { described_class.new(first_hash) }
-    let(:second_page) { described_class.new(second_hash) }
-    let(:mock_client) { instance_double(Jira::Request, api_request_path: "/rest/api/3") }
-
-    before do
-      first_page.client = mock_client
-      allow(mock_client).to receive(:get).and_return(second_page)
-    end
-
-    it "returns flattened array" do
-      expect(first_page.auto_paginate).to contain_exactly(1, 2, 3, 4, 5, 6)
-    end
-  end
-
-  describe "#paginate_with_limit" do
-    let(:first_hash) do
-      { isLast: false, nextPage: "https://jira.atlassian.net/rest/api/3/project/search?startAt=4",
-        total: 6, maxResults: 4, startAt: 0, values: [1, 2, 3, 4] }
-    end
-    let(:second_hash) { { isLast: true, total: 6, maxResults: 4, startAt: 4, values: [5, 6] } }
-    let(:first_page) { described_class.new(first_hash) }
-    let(:second_page) { described_class.new(second_hash) }
-    let(:mock_client) { instance_double(Jira::Request, api_request_path: "/rest/api/3") }
-
-    before do
-      first_page.client = mock_client
-      allow(mock_client).to receive(:get).and_return(second_page)
-    end
-
-    it "returns a limited array" do
-      expect(first_page.paginate_with_limit(3)).to contain_exactly(1, 2, 3)
     end
   end
 
@@ -145,45 +77,26 @@ RSpec.describe Jira::PaginatedResponse do
     it "next_page calls fetcher with start_at + max_results" do
       expect(first_page.next_page).to eq(second_page)
     end
-
-    it "auto_paginate collects all items" do
-      all = first_page.auto_paginate
-      expect(all.map { |i| i[:key] }).to eq(%w[ED-1 ED-2])
-    end
-
-    it "raises when fetcher returns a page without progress" do
-      first_page.next_page_fetcher = ->(_start_at) { first_page }
-
-      expect { first_page.auto_paginate }
-        .to raise_error(Jira::Error::Pagination, /did not advance/)
-    end
   end
 
-  describe "#next_page with a nextPage link" do
-    let(:client) { instance_double(Jira::Request, api_request_path: "/rest/api/3") }
-    let(:next_page) { described_class.new({ values: [], startAt: 50, maxResults: 50, isLast: true }) }
-
-    def page_linking_to(link)
-      described_class.new({ values: [{ id: 1 }], startAt: 0, maxResults: 50, isLast: false, nextPage: link })
-        .tap { |page| page.client = client }
+  it_behaves_like "a paginated collection" do
+    let(:first_page) do
+      described_class.new({ issues: [{ id: "1" }, { id: "2" }], startAt: 0, maxResults: 2, total: 3 })
     end
+    let(:second_page) { described_class.new({ issues: [{ id: "3" }], startAt: 2, maxResults: 2, total: 3 }) }
+  end
 
-    it "requests an Agile link under the Agile API path", :aggregate_failures do
-      allow(client).to receive(:agile_get).and_return(next_page)
-
-      result = page_linking_to("https://jira.atlassian.net/rest/agile/1.0/board?startAt=50").next_page
-
-      expect(result).to eq(next_page)
-      expect(client).to have_received(:agile_get).with("/board?startAt=50")
+  it_behaves_like "a collection following absolute next-page links" do
+    let(:page_linking_to) do
+      lambda do |link|
+        described_class.new({ values: [{ id: 1 }], startAt: 0, maxResults: 50, isLast: false, nextPage: link })
+      end
     end
+    let(:last_page) { described_class.new({ values: [{ id: 2 }], startAt: 50, maxResults: 50, isLast: true }) }
+  end
 
-    it "requests a platform link through an OAuth gateway under the platform API path" do
-      allow(client).to receive(:get).and_return(next_page)
-
-      page_linking_to("https://api.atlassian.com/ex/jira/cloud-1/rest/api/3/project/search?startAt=50").next_page
-
-      expect(client).to have_received(:get).with("/project/search?startAt=50")
-    end
+  it_behaves_like "a loggable" do
+    let(:loggable) { described_class.new({ values: [] }) }
   end
 
   describe "#client_relative_path" do
