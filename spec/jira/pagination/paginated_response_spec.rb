@@ -55,6 +55,12 @@ RSpec.describe Jira::PaginatedResponse do
       expect(paginated_response.last_page?).to be(true)
       expect(paginated_response.next_page?).to be(false)
     end
+
+    it "keeps the deprecated has_*_page? aliases", :aggregate_failures do
+      expect(paginated_response.has_first_page?).to eq(paginated_response.first_page?)
+      expect(paginated_response.has_last_page?).to eq(paginated_response.last_page?)
+      expect(paginated_response.has_next_page?).to eq(paginated_response.next_page?)
+    end
   end
 
   describe "#each_page" do

@@ -49,6 +49,10 @@ module Jira
 
       private
 
+      def wrap_items(items)
+        items.map { |item| item.is_a?(Hash) ? ObjectifiedHash.new(item) : item }
+      end
+
       # Follows an absolute `nextPage` link under the API its path names (platform or Agile),
       # whether the link points at the site or at the OAuth gateway.
       def get_by_link(link)

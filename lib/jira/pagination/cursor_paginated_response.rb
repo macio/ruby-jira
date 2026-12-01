@@ -29,13 +29,9 @@ module Jira
     attr_accessor :client, :next_page_fetcher
     attr_reader :next_page_token, :next_page_cursor, :next_page_url, :total
 
-    def initialize(body) # rubocop:disable Metrics/AbcSize
-      @next_page_token = body[:nextPageToken]
-      @next_page_cursor = body[:nextPageCursor] || body[:cursor]
-      @next_page_url = body[:nextPage]
-      @is_last = body[:isLast]
-      @last = body[:last]
-      @last_page = body[:lastPage]
+    def initialize(body)
+      read_cursors(body)
+      @finished = body.values_at(:isLast, :last, :lastPage).include?(true)
       @total = body.fetch(:total, 0).to_i
       items_key, items = detect_items_array(body)
       log "CursorPaginatedResponse: items_key=#{items_key.inspect} count=#{items.length}"
@@ -43,14 +39,16 @@ module Jira
     end
 
     def next_page?
-      return false if @is_last == true || @last == true || @last_page == true
+      return false if @finished
 
       !next_page_locator.to_s.empty?
     end
+
+    # @deprecated Use {#next_page?}
     alias has_next_page? next_page?
 
     def next_page
-      return nil unless has_next_page?
+      return nil unless next_page?
       return next_page_by_link unless @next_page_url.to_s.empty?
       raise Error::Pagination, "next_page_fetcher not set on CursorPaginatedResponse" unless @next_page_fetcher
 
@@ -74,6 +72,12 @@ module Jira
 
     private
 
+    def read_cursors(body)
+      @next_page_token = body[:nextPageToken]
+      @next_page_cursor = body[:nextPageCursor] || body[:cursor]
+      @next_page_url = body[:nextPage]
+    end
+
     def next_page_locator
       return @next_page_token unless @next_page_token.to_s.empty?
       return @next_page_cursor unless @next_page_cursor.to_s.empty?
@@ -94,10 +98,6 @@ module Jira
         return [key, value] if value.is_a?(Array)
       end
       [nil, []]
-    end
-
-    def wrap_items(items)
-      items.map { |item| item.is_a?(Hash) ? ObjectifiedHash.new(item) : item }
     end
   end
 end

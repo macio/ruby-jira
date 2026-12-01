@@ -25,32 +25,34 @@ module Jira
     attr_accessor :client, :next_page_fetcher
     attr_reader :total, :max_results, :start_at, :self_url
 
-    def initialize(body) # rubocop:disable Metrics/AbcSize
+    def initialize(body)
       @body = body
       items_key, items = detect_items(body)
       log "PaginatedResponse: items_key=#{items_key.inspect} count=#{items.length}"
       @array = wrap_items(items)
-      @is_last = body.key?(:isLast) ? body[:isLast] : (@array.length + body.fetch(:startAt, 0) >= body.fetch(:total, 0))
-      @max_results = (body[:maxResults] || body[:pageSize] || items.length).to_i
-      @next_page = body.fetch(:nextPage, "")
-      @self_url = body.fetch(:self, "")
-      @start_at = body.fetch(:startAt, 0).to_i
-      @total = body.fetch(:total, 0).to_i
+      read_position(body, items)
+      read_links(body)
     end
 
     def last_page?
       @is_last == true
     end
+
+    # @deprecated Use {#last_page?}
     alias has_last_page? last_page?
 
     def first_page?
       @start_at.zero?
     end
+
+    # @deprecated Use {#first_page?}
     alias has_first_page? first_page?
 
     def next_page?
       !last_page? && (!@next_page.to_s.empty? || !@next_page_fetcher.nil?)
     end
+
+    # @deprecated Use {#next_page?}
     alias has_next_page? next_page?
 
     def next_page
@@ -72,6 +74,18 @@ module Jira
 
     private
 
+    def read_position(body, items)
+      @start_at = body.fetch(:startAt, 0).to_i
+      @total = body.fetch(:total, 0).to_i
+      @max_results = (body[:maxResults] || body[:pageSize] || items.length).to_i
+      @is_last = body.key?(:isLast) ? body[:isLast] : (@array.length + @start_at >= @total)
+    end
+
+    def read_links(body)
+      @next_page = body.fetch(:nextPage, "")
+      @self_url = body.fetch(:self, "")
+    end
+
     def next_page_by_link
       raise Error::Pagination, "client not set on PaginatedResponse" unless @client
 
@@ -83,10 +97,6 @@ module Jira
 
       body.each { |k, v| return [k, v] if !METADATA_KEYS.include?(k) && v.is_a?(Array) }
       [nil, []]
-    end
-
-    def wrap_items(items)
-      items.map { |item| item.is_a?(Hash) ? ObjectifiedHash.new(item) : item }
     end
   end
 end
