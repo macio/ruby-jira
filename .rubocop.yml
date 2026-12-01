@@ -7,7 +7,7 @@ AllCops:
   TargetRubyVersion: 3.3
   NewCops: enable
   Exclude:
-    - bin/*
+    - bin/setup
     - log/*
     - tmp/*
     - vendor/bundle/**/*

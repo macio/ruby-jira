@@ -73,7 +73,7 @@ module Jira
 
     def execute_request(method, path, options, api_path: UrlBuilder::PLATFORM_API_PATH)
       params = params_builder.build(options)
-      retries_left = retries_left_for(params)
+      retries_left = take_retries_left!(params)
       log "#{method.upcase} #{path} query=#{options[:query].inspect}"
       result = perform_request_with_retry(method, path, params, retries_left, api_path:)
       log "→ #{result.class}"
@@ -148,7 +148,7 @@ module Jira
       self.class.public_send(method, build_url(path, api_path:), params)
     end
 
-    def retries_left_for(params)
+    def take_retries_left!(params)
       params.delete(:ratelimit_retries) || ratelimit_retries || Configuration::DEFAULT_RATELIMIT_RETRIES
     end
 
