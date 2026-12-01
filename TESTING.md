@@ -76,7 +76,7 @@ Edge cases that cannot be recorded (errors, `429` with `Retry-After`, multi-page
 
 ## Coverage
 
-The coverage minimum (`spec/spec_helper.rb`) is enforced only when `CI` is set, which GitHub Actions does. Local partial runs, including `rake live`, do not fail on coverage. Live runs are reported under the command name `RSpec live`, so SimpleCov merges them with a unit run made within its merge timeout (10 minutes by default). CI coverage comes from unit specs only, so every method with a live spec also needs a unit spec.
+The coverage minimum (`.simplecov`) is enforced only when `CI` is set, which GitHub Actions does. Local partial runs, including `rake live`, do not fail on coverage. Live runs are reported under the command name `RSpec live`, so SimpleCov merges them with a unit run made within its merge timeout (10 minutes by default). CI coverage comes from unit specs only, so every method with a live spec also needs a unit spec.
 
 ## Limitations
 
