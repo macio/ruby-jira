@@ -8,6 +8,9 @@ module Jira
     # Raised when API endpoint credentials not configured.
     class MissingCredentials < Base; end
 
+    # Raised when a JIRA_* environment variable holds a value that cannot be parsed.
+    class InvalidConfiguration < Base; end
+
     # Raised when impossible to parse response body.
     class Parsing < Base; end
 
