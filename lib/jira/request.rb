@@ -5,7 +5,6 @@ require "json"
 require "time"
 require "uri"
 
-require_relative "logging"
 require_relative "request/authentication"
 require_relative "request/rate_limiting"
 require_relative "request/request_building"
@@ -57,15 +56,6 @@ module Jira
       end
     end
 
-    def validate(response)
-      error_klass = Error.klass(response)
-      raise error_klass, response if error_klass
-
-      parsed = response.parsed_response
-      parsed.client = self if parsed.respond_to?(:client=)
-      parsed
-    end
-
     def request_defaults
       validate_endpoint!
       authenticator.validate!
@@ -91,9 +81,18 @@ module Jira
       result
     end
 
+    def validate!(response)
+      error_klass = Error.klass(response)
+      raise error_klass, response if error_klass
+
+      parsed = response.parsed_response
+      parsed.client = self if parsed.respond_to?(:client=)
+      parsed
+    end
+
     def perform_request_with_retry(method, path, params, retries_left, api_path: UrlBuilder::PLATFORM_API_PATH)
       response = perform_request(method, path, params, api_path:)
-      validate(response)
+      validate!(response)
     rescue Jira::Error::TooManyRequests, Jira::Error::ServiceUnavailable => e
       raise e unless should_retry?(e, method, response, retries_left)
 
