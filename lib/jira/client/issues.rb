@@ -6,35 +6,35 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/
     module Issues
-      # Creates a new issue
+      # Create a new issue
       #
       # @param payload [Hash] Issue payload
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-post
       def create_issue(payload = {})
         post("/issue", body: payload)
       end
 
-      # Creates multiple issues in a single request
+      # Create multiple issues in a single request
       #
       # @param payload [Hash] Bulk issue creation payload
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-bulk-post
       def bulk_create_issues(payload = {})
         post("/issue/bulk", body: payload)
       end
 
-      # Gets a single issue
+      # Get a single issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param options [Hash] Query parameters
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-get
       def issue(issue_id_or_key, options = {})
         get("/issue/#{url_encode(issue_id_or_key)}", query: options)
       end
 
-      # Updates an existing issue
+      # Update an existing issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param payload [Hash] Issue payload
@@ -45,7 +45,7 @@ module Jira
         put("/issue/#{url_encode(issue_id_or_key)}", body: payload, query: options)
       end
 
-      # Deletes an issue
+      # Delete an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param options [Hash] Query parameters (e.g. deleteSubtasks)
@@ -55,7 +55,7 @@ module Jira
         delete("/issue/#{url_encode(issue_id_or_key)}", query: options)
       end
 
-      # Assigns an issue to a user
+      # Assign an issue to a user
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param payload [Hash] Assignee payload (e.g. { accountId: "..." })
@@ -65,17 +65,17 @@ module Jira
         put("/issue/#{url_encode(issue_id_or_key)}/assignee", body: payload)
       end
 
-      # Returns a list of transitions for an issue
+      # Return a list of transitions for an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param options [Hash] Query parameters
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-transitions-get
       def issue_transitions(issue_id_or_key, options = {})
         get("/issue/#{url_encode(issue_id_or_key)}/transitions", query: options)
       end
 
-      # Performs a transition on an issue
+      # Perform a transition on an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param payload [Hash] Transition payload
@@ -85,7 +85,7 @@ module Jira
         post("/issue/#{url_encode(issue_id_or_key)}/transitions", body: payload)
       end
 
-      # Returns paginated changelog for an issue
+      # Return paginated changelog for an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param options [Hash] Query parameters
@@ -95,16 +95,16 @@ module Jira
         get("/issue/#{url_encode(issue_id_or_key)}/changelog", query: options)
       end
 
-      # Returns the watchers for an issue
+      # Return the watchers for an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-watchers-get
       def issue_watchers(issue_id_or_key)
         get("/issue/#{url_encode(issue_id_or_key)}/watchers")
       end
 
-      # Adds a watcher to an issue
+      # Add a watcher to an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param account_id [String] The account ID of the user to watch the issue
@@ -114,7 +114,7 @@ module Jira
         post("/issue/#{url_encode(issue_id_or_key)}/watchers", body: account_id)
       end
 
-      # Removes a watcher from an issue
+      # Remove a watcher from an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param account_id [String] The account ID of the user to remove
@@ -124,16 +124,16 @@ module Jira
         delete("/issue/#{url_encode(issue_id_or_key)}/watchers", query: { accountId: account_id })
       end
 
-      # Returns vote information for an issue
+      # Return vote information for an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-votes-get
       def issue_votes(issue_id_or_key)
         get("/issue/#{url_encode(issue_id_or_key)}/votes")
       end
 
-      # Adds a vote to an issue
+      # Add a vote to an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @return [nil]
@@ -142,7 +142,7 @@ module Jira
         post("/issue/#{url_encode(issue_id_or_key)}/votes")
       end
 
-      # Removes a vote from an issue
+      # Remove a vote from an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @return [nil]
@@ -151,37 +151,37 @@ module Jira
         delete("/issue/#{url_encode(issue_id_or_key)}/votes")
       end
 
-      # Returns remote links for an issue
+      # Return remote links for an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param options [Hash] Query parameters
-      # @return [Array<Hash>]
+      # @return [Array<Jira::ObjectifiedHash>]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-remotelink-get
       def issue_remote_links(issue_id_or_key, options = {})
         get("/issue/#{url_encode(issue_id_or_key)}/remotelink", query: options)
       end
 
-      # Creates or updates a remote link for an issue
+      # Create or updates a remote link for an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param payload [Hash] Remote link payload
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-remotelink-post
       def create_or_update_remote_link(issue_id_or_key, payload = {})
         post("/issue/#{url_encode(issue_id_or_key)}/remotelink", body: payload)
       end
 
-      # Returns a single remote link for an issue
+      # Return a single remote link for an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param link_id [Integer, String] The ID of the remote link
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-remotelink-linkid-get
       def remote_link(issue_id_or_key, link_id)
         get("/issue/#{url_encode(issue_id_or_key)}/remotelink/#{link_id}")
       end
 
-      # Updates a remote link for an issue
+      # Update a remote link for an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param link_id [Integer, String] The ID of the remote link
@@ -192,7 +192,7 @@ module Jira
         put("/issue/#{url_encode(issue_id_or_key)}/remotelink/#{link_id}", body: payload)
       end
 
-      # Deletes a remote link from an issue
+      # Delete a remote link from an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param link_id [Integer, String] The ID of the remote link

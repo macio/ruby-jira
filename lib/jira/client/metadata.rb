@@ -6,7 +6,7 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/
     module Metadata
-      # Returns issue types of a project with their create-screen field metadata
+      # Return issue types of a project with their create-screen field metadata
       #
       # The items are the entries of the `issueTypes` array. The OpenAPI spec also lists
       # `createMetaIssueType`, but Jira Cloud does not return it.
@@ -19,7 +19,7 @@ module Jira
         get("/issue/createmeta/#{url_encode(project_id_or_key)}/issuetypes", query: options)
       end
 
-      # Returns the create-screen field metadata for one issue type of a project
+      # Return the create-screen field metadata for one issue type of a project
       #
       # The items are the entries of the `fields` array. The OpenAPI spec also lists
       # `results`, but Jira Cloud does not return it.

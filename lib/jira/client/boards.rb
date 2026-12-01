@@ -6,7 +6,7 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/
     module Boards
-      # Returns all boards
+      # Return all boards
       #
       # @param options [Hash] Query parameters (startAt:, maxResults:, type:, name:, projectKeyOrId:, ...)
       # @return [Jira::PaginatedResponse]
@@ -15,16 +15,16 @@ module Jira
         agile_get("/board", query: options)
       end
 
-      # Creates a new board
+      # Create a new board
       #
       # @param payload [Hash] Board payload (name:, type:, filterId:, location:)
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/#api-rest-agile-1-0-board-post
       def create_board(payload = {})
         agile_post("/board", body: payload)
       end
 
-      # Returns all boards for the given filter
+      # Return all boards for the given filter
       #
       # @param filter_id [Integer] The ID of the filter
       # @param options [Hash] Query parameters (startAt:, maxResults:)
@@ -34,16 +34,16 @@ module Jira
         agile_get("/board/filter/#{filter_id}", query: options)
       end
 
-      # Returns the board for the given board ID
+      # Return the board for the given board ID
       #
       # @param board_id [Integer] The ID of the board
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/#api-rest-agile-1-0-board-boardid-get
       def board(board_id)
         agile_get("/board/#{board_id}")
       end
 
-      # Deletes the board
+      # Delete the board
       #
       # @param board_id [Integer] The ID of the board
       # @return [nil]
@@ -52,7 +52,7 @@ module Jira
         agile_delete("/board/#{board_id}")
       end
 
-      # Returns all issues in the backlog of the board
+      # Return all issues in the backlog of the board
       #
       # @param board_id [Integer] The ID of the board
       # @param options [Hash] Query parameters (startAt:, maxResults:, jql:, fields:, ...)
@@ -62,16 +62,16 @@ module Jira
         agile_get("/board/#{board_id}/backlog", query: options)
       end
 
-      # Returns the configuration of the board
+      # Return the configuration of the board
       #
       # @param board_id [Integer] The ID of the board
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/#api-rest-agile-1-0-board-boardid-configuration-get
       def board_configuration(board_id)
         agile_get("/board/#{board_id}/configuration")
       end
 
-      # Returns all epics from the board
+      # Return all epics from the board
       #
       # @param board_id [Integer] The ID of the board
       # @param options [Hash] Query parameters (startAt:, maxResults:, done:)
@@ -81,7 +81,7 @@ module Jira
         agile_get("/board/#{board_id}/epic", query: options)
       end
 
-      # Returns all issues that do not belong to any epic on the board
+      # Return all issues that do not belong to any epic on the board
       #
       # @param board_id [Integer] The ID of the board
       # @param options [Hash] Query parameters (startAt:, maxResults:, jql:, fields:, ...)
@@ -91,7 +91,7 @@ module Jira
         agile_get("/board/#{board_id}/epic/none/issue", query: options)
       end
 
-      # Returns all issues that belong to the given epic on the board
+      # Return all issues that belong to the given epic on the board
       #
       # @param board_id [Integer] The ID of the board
       # @param epic_id [Integer] The ID of the epic
@@ -102,26 +102,26 @@ module Jira
         agile_get("/board/#{board_id}/epic/#{epic_id}/issue", query: options)
       end
 
-      # Returns the features enabled/disabled for the board
+      # Return the features enabled/disabled for the board
       #
       # @param board_id [Integer] The ID of the board
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/#api-rest-agile-1-0-board-boardid-features-get
       def board_features(board_id)
         agile_get("/board/#{board_id}/features")
       end
 
-      # Toggles a feature on or off for the board
+      # Toggle a feature on or off for the board
       #
       # @param board_id [Integer] The ID of the board
       # @param payload [Hash] Feature toggle payload (feature:, state:)
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/#api-rest-agile-1-0-board-boardid-features-put
       def toggle_board_feature(board_id, payload = {})
         agile_put("/board/#{board_id}/features", body: payload)
       end
 
-      # Returns all issues from the board
+      # Return all issues from the board
       #
       # @param board_id [Integer] The ID of the board
       # @param options [Hash] Query parameters (startAt:, maxResults:, jql:, fields:, ...)
@@ -131,7 +131,7 @@ module Jira
         agile_get("/board/#{board_id}/issue", query: options)
       end
 
-      # Moves issues to the backlog of the board
+      # Move issues to the backlog of the board
       #
       # @param board_id [Integer] The ID of the board
       # @param issues [Array<String>] List of issue keys or IDs
@@ -141,7 +141,7 @@ module Jira
         agile_post("/board/#{board_id}/issue", body: { issues: issues })
       end
 
-      # Returns all projects that are associated with the board
+      # Return all projects that are associated with the board
       #
       # @param board_id [Integer] The ID of the board
       # @param options [Hash] Query parameters (startAt:, maxResults:)
@@ -151,7 +151,7 @@ module Jira
         agile_get("/board/#{board_id}/project", query: options)
       end
 
-      # Returns all projects that are associated with the board, including all issue types
+      # Return all projects that are associated with the board, including all issue types
       #
       # @param board_id [Integer] The ID of the board
       # @param options [Hash] Query parameters (startAt:, maxResults:)
@@ -161,26 +161,26 @@ module Jira
         agile_get("/board/#{board_id}/project/full", query: options)
       end
 
-      # Returns the keys of all properties for the board
+      # Return the keys of all properties for the board
       #
       # @param board_id [Integer] The ID of the board
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/#api-rest-agile-1-0-board-boardid-properties-get
       def board_property_keys(board_id)
         agile_get("/board/#{board_id}/properties")
       end
 
-      # Returns the value of the property with the given key for the board
+      # Return the value of the property with the given key for the board
       #
       # @param board_id [Integer] The ID of the board
       # @param property_key [String] The key of the property
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/#api-rest-agile-1-0-board-boardid-properties-propertykey-get
       def board_property(board_id, property_key)
         agile_get("/board/#{board_id}/properties/#{url_encode(property_key)}")
       end
 
-      # Sets the value of the property with the given key for the board
+      # Set the value of the property with the given key for the board
       #
       # @param board_id [Integer] The ID of the board
       # @param property_key [String] The key of the property
@@ -191,7 +191,7 @@ module Jira
         agile_put("/board/#{board_id}/properties/#{url_encode(property_key)}", body: value)
       end
 
-      # Deletes the property with the given key for the board
+      # Delete the property with the given key for the board
       #
       # @param board_id [Integer] The ID of the board
       # @param property_key [String] The key of the property
@@ -201,7 +201,7 @@ module Jira
         agile_delete("/board/#{board_id}/properties/#{url_encode(property_key)}")
       end
 
-      # Returns all quick filters of the board
+      # Return all quick filters of the board
       #
       # @param board_id [Integer] The ID of the board
       # @param options [Hash] Query parameters (startAt:, maxResults:)
@@ -211,26 +211,26 @@ module Jira
         agile_get("/board/#{board_id}/quickfilter", query: options)
       end
 
-      # Returns the quick filter for the given board and quick filter ID
+      # Return the quick filter for the given board and quick filter ID
       #
       # @param board_id [Integer] The ID of the board
       # @param quick_filter_id [Integer] The ID of the quick filter
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/#api-rest-agile-1-0-board-boardid-quickfilter-quickfilterid-get
       def board_quick_filter(board_id, quick_filter_id)
         agile_get("/board/#{board_id}/quickfilter/#{quick_filter_id}")
       end
 
-      # Returns the board reports
+      # Return the board reports
       #
       # @param board_id [Integer] The ID of the board
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/#api-rest-agile-1-0-board-boardid-reports-get
       def board_reports(board_id)
         agile_get("/board/#{board_id}/reports")
       end
 
-      # Returns all sprints from the board
+      # Return all sprints from the board
       #
       # @param board_id [Integer] The ID of the board
       # @param options [Hash] Query parameters (startAt:, maxResults:, state:)
@@ -240,7 +240,7 @@ module Jira
         agile_get("/board/#{board_id}/sprint", query: options)
       end
 
-      # Returns all issues in the sprint for the given board
+      # Return all issues in the sprint for the given board
       #
       # @param board_id [Integer] The ID of the board
       # @param sprint_id [Integer] The ID of the sprint
@@ -251,7 +251,7 @@ module Jira
         agile_get("/board/#{board_id}/sprint/#{sprint_id}/issue", query: options)
       end
 
-      # Returns all versions from the board
+      # Return all versions from the board
       #
       # @param board_id [Integer] The ID of the board
       # @param options [Hash] Query parameters (startAt:, maxResults:, released:)

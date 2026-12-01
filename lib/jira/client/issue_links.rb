@@ -6,7 +6,7 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/
     module IssueLinks
-      # Creates a link between two issues
+      # Create a link between two issues
       #
       # The response has an empty body (HTTP 201).
       #
@@ -17,16 +17,16 @@ module Jira
         post("/issueLink", body: payload)
       end
 
-      # Returns an issue link by ID
+      # Return an issue link by ID
       #
       # @param link_id [Integer, String] The ID of the issue link
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-links/#api-rest-api-3-issuelink-linkid-get
       def issue_link(link_id)
         get("/issueLink/#{url_encode(link_id)}")
       end
 
-      # Deletes an issue link
+      # Delete an issue link
       #
       # @param link_id [Integer, String] The ID of the issue link
       # @return [nil]
@@ -35,9 +35,9 @@ module Jira
         delete("/issueLink/#{url_encode(link_id)}")
       end
 
-      # Returns all issue link types. The items are under the `issueLinkTypes` key.
+      # Return all issue link types. The items are under the `issueLinkTypes` key.
       #
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-link-types/#api-rest-api-3-issuelinktype-get
       def issue_link_types
         get("/issueLinkType")

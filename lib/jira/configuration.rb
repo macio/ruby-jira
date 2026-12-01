@@ -130,7 +130,7 @@ module Jira
       @facade_client = nil
     end
 
-    # Stores tokens refreshed by the client behind module-level calls, so a rotated refresh
+    # Store tokens refreshed by the client behind module-level calls, so a rotated refresh
     # token can be read from `Jira.oauth_refresh_token`. Unlike the setters, keeps that client.
     #
     # @param access_token [String] new access token

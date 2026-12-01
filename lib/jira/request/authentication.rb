@@ -38,7 +38,7 @@ module Jira
         @request.oauth_token_endpoint || Configuration::DEFAULT_OAUTH_TOKEN_ENDPOINT
       end
 
-      # Build HTTParty options, forwarding any proxy config set on Jira::Request.
+      # Build HTTParty options, forwarding any proxy config set on Jira::Request
       def request_options(payload)
         opts = { body: payload.to_json, headers: TOKEN_ENDPOINT_HEADERS }
         proxy = proxy_options

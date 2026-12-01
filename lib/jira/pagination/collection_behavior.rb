@@ -99,7 +99,7 @@ module Jira
         items.map { |item| item.is_a?(Hash) ? ObjectifiedHash.new(item) : item }
       end
 
-      # Follows an absolute `nextPage` link under the API its path names (platform or Agile),
+      # Follow an absolute `nextPage` link under the API its path names (platform or Agile),
       # whether the link points at the site or at the OAuth gateway.
       def get_by_link(link)
         path = URI.parse(link).request_uri

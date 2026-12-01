@@ -6,11 +6,11 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-attachments/
     module Attachments
-      # Uploads a file as an attachment to an issue
+      # Upload a file as an attachment to an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of the issue
       # @param file_path [String] Path to the local file to upload
-      # @return [Array<Hash>]
+      # @return [Array<Jira::ObjectifiedHash>]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-attachments/#api-rest-api-3-issue-issueidorkey-attachments-post
       def add_attachment(issue_id_or_key, file_path)
         File.open(file_path, "rb") do |file|
@@ -25,16 +25,16 @@ module Jira
         end
       end
 
-      # Returns the metadata of an attachment
+      # Return the metadata of an attachment
       #
       # @param id [Integer, String] The ID of the attachment
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-attachments/#api-rest-api-3-attachment-id-get
       def attachment(id)
         get("/attachment/#{url_encode(id)}")
       end
 
-      # Downloads the content of an attachment
+      # Download the content of an attachment
       #
       # The body is returned as raw bytes, not parsed as JSON.
       #
@@ -45,7 +45,7 @@ module Jira
         get("/attachment/content/#{url_encode(id)}", parser: ->(body, _format) { body })
       end
 
-      # Deletes an attachment
+      # Delete an attachment
       #
       # @param id [Integer, String] The ID of the attachment
       # @return [nil]

@@ -6,7 +6,7 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/
     module IssueChangelogs
-      # Returns the changelog entries of an issue for the given changelog IDs
+      # Return the changelog entries of an issue for the given changelog IDs
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param changelog_ids [Array<Integer>] Changelog IDs to fetch

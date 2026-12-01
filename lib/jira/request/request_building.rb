@@ -89,7 +89,7 @@ module Jira
         params.merge!(@request.httparty) if @request.httparty
       end
 
-      # Set per request, not on the HTTParty class, so clients with different user agents do not overwrite each other.
+      # Set per request, not on the HTTParty class, so clients with different user agents do not overwrite each other
       def add_user_agent_header!(params)
         user_agent = @request.user_agent if @request.respond_to?(:user_agent)
         return if user_agent.to_s.empty?

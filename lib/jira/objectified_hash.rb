@@ -24,7 +24,7 @@ module Jira
       end
     end
 
-    # @return [Hash] The original hash with original key types.
+    # @return [Hash] The original hash with original key types
     def to_hash
       @hash
     end

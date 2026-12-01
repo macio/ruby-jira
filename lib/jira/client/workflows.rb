@@ -6,7 +6,7 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-workflows/
     module Workflows
-      # Searches workflows with pagination
+      # Search workflows with pagination
       #
       # @param options [Hash] Query parameters (e.g. :workflowName, :expand, :startAt, :maxResults)
       # @return [Jira::PaginatedResponse]

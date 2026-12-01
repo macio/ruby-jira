@@ -9,7 +9,7 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-issue/
     module AgileIssues
-      # Ranks issues before or after a given issue
+      # Rank issues before or after a given issue
       #
       # @param payload [Hash] Rank payload (issues:, rankBeforeIssue:, rankAfterIssue:, rankCustomFieldId:)
       # @return [nil]
@@ -18,32 +18,32 @@ module Jira
         agile_put("/issue/rank", body: payload)
       end
 
-      # Returns a single issue with agile-specific fields (sprint, epic, flagged)
+      # Return a single issue with agile-specific fields (sprint, epic, flagged)
       #
       # @param issue_id_or_key [String] The ID or key of the issue
       # @param options [Hash] Query parameters (fields:, expand:, updateHistory:)
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-issue/#api-rest-agile-1-0-issue-issueidorkey-get
       def agile_issue(issue_id_or_key, options = {})
         agile_get("/issue/#{url_encode(issue_id_or_key)}", query: options)
       end
 
-      # Returns the estimation of the issue
+      # Return the estimation of the issue
       #
       # @param issue_id_or_key [String] The ID or key of the issue
       # @param options [Hash] Query parameters (boardId:)
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-issue/#api-rest-agile-1-0-issue-issueidorkey-estimation-get
       def issue_estimation(issue_id_or_key, options = {})
         agile_get("/issue/#{url_encode(issue_id_or_key)}/estimation", query: options)
       end
 
-      # Updates the estimation of the issue
+      # Update the estimation of the issue
       #
       # @param issue_id_or_key [String] The ID or key of the issue
       # @param payload [Hash] Estimation payload (value:)
       # @param options [Hash] Query parameters (boardId:)
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-issue/#api-rest-agile-1-0-issue-issueidorkey-estimation-put
       def update_issue_estimation(issue_id_or_key, payload = {}, options = {})
         agile_put("/issue/#{url_encode(issue_id_or_key)}/estimation", body: payload, query: options)

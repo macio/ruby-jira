@@ -6,10 +6,10 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-audit-records/
     module AuditRecords
-      # Returns audit records. The entries are under the `records` key.
+      # Return audit records. The entries are under the `records` key.
       #
       # @param options [Hash] Query parameters (e.g. :from, :to, :filter, :offset, :limit)
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-audit-records/#api-rest-api-3-auditing-record-get
       def audit_records(options = {})
         get("/auditing/record", query: options)

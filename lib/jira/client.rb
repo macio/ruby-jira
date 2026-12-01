@@ -82,7 +82,7 @@ module Jira
       COMPONENTS.flat_map(&:public_instance_methods)
     end
 
-    # Text representation of the client, masking auth secrets.
+    # Text representation of the client, masking auth secrets
     #
     # @return [String]
     def inspect

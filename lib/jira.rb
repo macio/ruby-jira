@@ -58,7 +58,7 @@ module Jira
     Jira::Client.public_method_defined?(method_name) || super
   end
 
-  # Module-level calls share one client, so OAuth tokens it refreshes are reused by the next call.
+  # Module-level calls share one client, so OAuth tokens it refreshes are reused by the next call
   # Configuration setters drop it (see Jira::Configuration).
   def self.facade_client
     @facade_client ||= Jira::Client.new.tap { |client| client.oauth_token_callback = method(:store_oauth_tokens) }
@@ -70,7 +70,7 @@ module Jira
     Jira::Request.http_proxy(...)
   end
 
-  # Returns an unsorted array of available client methods.
+  # Return an unsorted array of available client methods
   #
   # @return [Array<Symbol>]
   def self.actions

@@ -6,7 +6,7 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-screens/
     module Screens
-      # Searches screens with pagination
+      # Search screens with pagination
       #
       # @param options [Hash] Query parameters (e.g. :queryString, :id, :startAt, :maxResults)
       # @return [Jira::PaginatedResponse]

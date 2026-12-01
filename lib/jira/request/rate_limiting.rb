@@ -92,7 +92,7 @@ module Jira
         [seconds, 0.0].max
       end
 
-      # Parses a header value that can be:
+      # Parse a header value that can be:
       #   - integer seconds:      "5"
       #   - Unix epoch timestamp: "1705314600"
       #   - ISO 8601 datetime:    "2024-01-15T10:30:00.000Z"  (Jira Cloud standard)

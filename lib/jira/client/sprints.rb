@@ -6,19 +6,19 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-sprint/
     module Sprints
-      # Creates a sprint
+      # Create a sprint
       #
       # @param payload [Hash] Sprint payload (name:, originBoardId:, goal:, startDate:, endDate:)
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-sprint/#api-rest-agile-1-0-sprint-post
       def create_sprint(payload = {})
         agile_post("/sprint", body: payload)
       end
 
-      # Gets a sprint by ID
+      # Get a sprint by ID
       #
       # @param sprint_id [Integer] The ID of the sprint
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-sprint/#api-rest-agile-1-0-sprint-sprintid-get
       def sprint(sprint_id)
         agile_get("/sprint/#{sprint_id}")
@@ -28,7 +28,7 @@ module Jira
       #
       # @param sprint_id [Integer] The ID of the sprint
       # @param payload [Hash] Fields to update
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-sprint/#api-rest-agile-1-0-sprint-sprintid-post
       def update_sprint(sprint_id, payload = {})
         agile_post("/sprint/#{sprint_id}", body: payload)
@@ -38,13 +38,13 @@ module Jira
       #
       # @param sprint_id [Integer] The ID of the sprint
       # @param payload [Hash] Full sprint payload
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-sprint/#api-rest-agile-1-0-sprint-sprintid-put
       def replace_sprint(sprint_id, payload = {})
         agile_put("/sprint/#{sprint_id}", body: payload)
       end
 
-      # Deletes a sprint
+      # Delete a sprint
       #
       # @param sprint_id [Integer] The ID of the sprint
       # @return [nil]
@@ -53,7 +53,7 @@ module Jira
         agile_delete("/sprint/#{sprint_id}")
       end
 
-      # Gets paginated issues for a sprint
+      # Get paginated issues for a sprint
       #
       # @param sprint_id [Integer] The ID of the sprint
       # @param options [Hash] Query parameters (startAt:, maxResults:, jql:, fields:)
@@ -63,7 +63,7 @@ module Jira
         agile_get("/sprint/#{sprint_id}/issue", query: options)
       end
 
-      # Moves issues to a sprint
+      # Move issues to a sprint
       #
       # @param sprint_id [Integer] The ID of the sprint
       # @param issues [Array<String>] List of issue keys or IDs
@@ -73,26 +73,26 @@ module Jira
         agile_post("/sprint/#{sprint_id}/issue", body: { issues: issues })
       end
 
-      # Gets property keys for a sprint
+      # Get property keys for a sprint
       #
       # @param sprint_id [Integer] The ID of the sprint
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-sprint/#api-rest-agile-1-0-sprint-sprintid-properties-get
       def sprint_property_keys(sprint_id)
         agile_get("/sprint/#{sprint_id}/properties")
       end
 
-      # Gets a single sprint property
+      # Get a single sprint property
       #
       # @param sprint_id [Integer] The ID of the sprint
       # @param property_key [String] The property key
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-sprint/#api-rest-agile-1-0-sprint-sprintid-properties-propertykey-get
       def sprint_property(sprint_id, property_key)
         agile_get("/sprint/#{sprint_id}/properties/#{url_encode(property_key)}")
       end
 
-      # Sets or updates a sprint property
+      # Set or updates a sprint property
       #
       # @param sprint_id [Integer] The ID of the sprint
       # @param property_key [String] The property key
@@ -103,7 +103,7 @@ module Jira
         agile_put("/sprint/#{sprint_id}/properties/#{url_encode(property_key)}", body: value)
       end
 
-      # Deletes a sprint property
+      # Delete a sprint property
       #
       # @param sprint_id [Integer] The ID of the sprint
       # @param property_key [String] The property key
@@ -113,7 +113,7 @@ module Jira
         agile_delete("/sprint/#{sprint_id}/properties/#{url_encode(property_key)}")
       end
 
-      # Swaps the position of a sprint with another sprint
+      # Swap the position of a sprint with another sprint
       #
       # @param sprint_id [Integer] The ID of the sprint
       # @param sprint_to_swap_with [Integer] The ID of the sprint to swap with

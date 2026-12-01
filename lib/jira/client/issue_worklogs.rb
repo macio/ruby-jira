@@ -6,7 +6,7 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-worklogs/
     module IssueWorklogs
-      # Returns worklogs for an issue
+      # Return worklogs for an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param options [Hash] Query parameters
@@ -16,12 +16,12 @@ module Jira
         get("/issue/#{url_encode(issue_id_or_key)}/worklog", query: options)
       end
 
-      # Adds a worklog to an issue
+      # Add a worklog to an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param payload [Hash] Worklog payload
       # @param options [Hash] Query parameters
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-worklogs/#api-rest-api-3-issue-issueidorkey-worklog-post
       def add_worklog(issue_id_or_key, payload = {}, options = {})
         post("/issue/#{url_encode(issue_id_or_key)}/worklog", body: payload, query: options)
@@ -47,30 +47,30 @@ module Jira
         post("/issue/#{url_encode(issue_id_or_key)}/worklog/move", body: payload)
       end
 
-      # Returns a single worklog for an issue
+      # Return a single worklog for an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param worklog_id [Integer, String] The ID of the worklog
       # @param options [Hash] Query parameters
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-worklogs/#api-rest-api-3-issue-issueidorkey-worklog-id-get
       def worklog(issue_id_or_key, worklog_id, options = {})
         get("/issue/#{url_encode(issue_id_or_key)}/worklog/#{worklog_id}", query: options)
       end
 
-      # Updates a worklog on an issue
+      # Update a worklog on an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param worklog_id [Integer, String] The ID of the worklog
       # @param payload [Hash] Worklog payload
       # @param options [Hash] Query parameters
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-worklogs/#api-rest-api-3-issue-issueidorkey-worklog-id-put
       def update_worklog(issue_id_or_key, worklog_id, payload = {}, options = {})
         put("/issue/#{url_encode(issue_id_or_key)}/worklog/#{worklog_id}", body: payload, query: options)
       end
 
-      # Deletes a worklog from an issue
+      # Delete a worklog from an issue
       #
       # @param issue_id_or_key [Integer, String] The ID or key of an issue
       # @param worklog_id [Integer, String] The ID of the worklog
@@ -81,7 +81,7 @@ module Jira
         delete("/issue/#{url_encode(issue_id_or_key)}/worklog/#{worklog_id}", query: options)
       end
 
-      # Returns IDs of worklogs deleted since a given time
+      # Return IDs of worklogs deleted since a given time
       #
       # @param options [Hash] Query parameters (e.g. since:)
       # @return [Jira::CursorPaginatedResponse]
@@ -90,17 +90,17 @@ module Jira
         get("/worklog/deleted", query: options)
       end
 
-      # Returns worklogs for a list of IDs
+      # Return worklogs for a list of IDs
       #
       # @param payload [Hash] Worklog IDs payload
       # @param options [Hash] Query parameters
-      # @return [Array<Hash>]
+      # @return [Array<Jira::ObjectifiedHash>]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-worklogs/#api-rest-api-3-worklog-list-post
       def worklogs_for_ids(payload = {}, options = {})
         post("/worklog/list", body: payload, query: options)
       end
 
-      # Returns IDs of worklogs updated since a given time
+      # Return IDs of worklogs updated since a given time
       #
       # @param options [Hash] Query parameters (e.g. since:)
       # @return [Jira::CursorPaginatedResponse]

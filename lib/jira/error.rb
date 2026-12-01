@@ -31,7 +31,7 @@ module Jira
         super(build_error_message)
       end
 
-      # Status code returned in the HTTP response.
+      # Status code returned in the HTTP response
       #
       # @return [Integer]
       def response_status
@@ -62,7 +62,7 @@ module Jira
 
       private
 
-      # Human friendly message.
+      # Human friendly message
       #
       # @return [String]
       def build_error_message
@@ -73,14 +73,14 @@ module Jira
           "Request URI: #{@response.request.base_uri}#{@response.request.path}"
       end
 
-      # Error keys vary across the API, find the first available key and return it.
+      # Error keys vary across the API, find the first available key and return it
       def check_error_keys(response)
         return hash_message(response) if response.is_a?(Hash)
 
         object_message(response)
       end
 
-      # Parse the body based on the classification of the body content type.
+      # Parse the body based on the classification of the body content type
       #
       # @return [Object]
       def classified_response
@@ -94,7 +94,7 @@ module Jira
         @response.to_s
       end
 
-      # Handle error response message in case of nested hashes.
+      # Handle error response message in case of nested hashes
       def handle_message(message)
         case message
         when Hash
@@ -223,7 +223,7 @@ module Jira
       522 => ConnectionTimedOut
     }.freeze
 
-    # Returns error class that should be raised for this response. Returns nil
+    # Return error class that should be raised for this response. Returns nil
     # if the response status code is not 4xx or 5xx.
     #
     # @param response [HTTParty::Response] The response object.

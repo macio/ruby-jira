@@ -6,26 +6,26 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-project-properties/
     module ProjectProperties
-      # Returns all property keys for a project
+      # Return all property keys for a project
       #
       # @param project_id_or_key [Integer, String] The ID or key of the project
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-project-properties/#api-rest-api-3-project-projectidorkey-properties-get
       def project_property_keys(project_id_or_key)
         get("/project/#{url_encode(project_id_or_key)}/properties")
       end
 
-      # Returns the value of a project property
+      # Return the value of a project property
       #
       # @param project_id_or_key [Integer, String] The ID or key of the project
       # @param property_key [String] The key of the property
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-project-properties/#api-rest-api-3-project-projectidorkey-properties-propertykey-get
       def project_property(project_id_or_key, property_key)
         get("/project/#{url_encode(project_id_or_key)}/properties/#{url_encode(property_key)}")
       end
 
-      # Sets the value of a project property
+      # Set the value of a project property
       #
       # @param project_id_or_key [Integer, String] The ID or key of the project
       # @param property_key [String] The key of the property
@@ -36,7 +36,7 @@ module Jira
         put("/project/#{url_encode(project_id_or_key)}/properties/#{url_encode(property_key)}", body: payload)
       end
 
-      # Deletes a project property
+      # Delete a project property
       #
       # @param project_id_or_key [Integer, String] The ID or key of the project
       # @param property_key [String] The key of the property

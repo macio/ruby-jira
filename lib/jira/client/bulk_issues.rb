@@ -6,7 +6,7 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-bulk-operations/
     module BulkIssues
-      # Deletes several issues in one asynchronous operation
+      # Delete several issues in one asynchronous operation
       #
       # The response contains a task ID of the submitted operation, not the result of the deletion.
       #

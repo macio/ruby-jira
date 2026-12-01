@@ -6,7 +6,7 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-epic/
     module Epics
-      # Returns all issues that do not belong to any epic
+      # Return all issues that do not belong to any epic
       #
       # @param options [Hash] Query parameters (startAt:, maxResults:, jql:, fields:, ...)
       # @return [Jira::PaginatedResponse]
@@ -15,7 +15,7 @@ module Jira
         agile_get("/epic/none/issue", query: options)
       end
 
-      # Removes issues from their epic (moves them to no epic)
+      # Remove issues from their epic (moves them to no epic)
       #
       # @param issues [Array<String>] List of issue keys or IDs
       # @return [nil]
@@ -24,10 +24,10 @@ module Jira
         agile_post("/epic/none/issue", body: { issues: issues })
       end
 
-      # Returns the epic for the given epic ID or key
+      # Return the epic for the given epic ID or key
       #
       # @param epic_id_or_key [Integer, String] The ID or key of the epic
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-epic/#api-rest-agile-1-0-epic-epicidorkey-get
       def epic(epic_id_or_key)
         agile_get("/epic/#{url_encode(epic_id_or_key)}")
@@ -37,13 +37,13 @@ module Jira
       #
       # @param epic_id_or_key [Integer, String] The ID or key of the epic
       # @param payload [Hash] Fields to update (name:, summary:, color:, done:)
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/software/rest/api-group-epic/#api-rest-agile-1-0-epic-epicidorkey-post
       def update_epic(epic_id_or_key, payload = {})
         agile_post("/epic/#{url_encode(epic_id_or_key)}", body: payload)
       end
 
-      # Returns all issues that belong to the given epic
+      # Return all issues that belong to the given epic
       #
       # @param epic_id_or_key [Integer, String] The ID or key of the epic
       # @param options [Hash] Query parameters (startAt:, maxResults:, jql:, fields:, ...)
@@ -53,7 +53,7 @@ module Jira
         agile_get("/epic/#{url_encode(epic_id_or_key)}/issue", query: options)
       end
 
-      # Moves issues to an epic
+      # Move issues to an epic
       #
       # @param epic_id_or_key [Integer, String] The ID or key of the epic
       # @param issues [Array<String>] List of issue keys or IDs
@@ -63,7 +63,7 @@ module Jira
         agile_post("/epic/#{url_encode(epic_id_or_key)}/issue", body: { issues: issues })
       end
 
-      # Ranks the epic before or after a given epic
+      # Rank the epic before or after a given epic
       #
       # @param epic_id_or_key [Integer, String] The ID or key of the epic
       # @param payload [Hash] Rank payload (rankBeforeEpic:, rankAfterEpic:, rankCustomFieldId:)

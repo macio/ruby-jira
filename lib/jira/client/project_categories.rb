@@ -6,43 +6,43 @@ module Jira
     #
     # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-project-categories/
     module ProjectCategories
-      # Returns all project categories
+      # Return all project categories
       #
-      # @return [Array<Hash>]
+      # @return [Array<Jira::ObjectifiedHash>]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-project-categories/#api-rest-api-3-projectcategory-get
       def project_categories
         get("/projectCategory")
       end
 
-      # Creates a project category
+      # Create a project category
       #
       # @param payload [Hash] Project category payload
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-project-categories/#api-rest-api-3-projectcategory-post
       def create_project_category(payload = {})
         post("/projectCategory", body: payload)
       end
 
-      # Returns a project category by ID
+      # Return a project category by ID
       #
       # @param id [Integer, String] The ID of the project category
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-project-categories/#api-rest-api-3-projectcategory-id-get
       def project_category(id)
         get("/projectCategory/#{url_encode(id)}")
       end
 
-      # Updates a project category
+      # Update a project category
       #
       # @param id [Integer, String] The ID of the project category
       # @param payload [Hash] Project category payload
-      # @return [Hash]
+      # @return [Jira::ObjectifiedHash]
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-project-categories/#api-rest-api-3-projectcategory-id-put
       def update_project_category(id, payload = {})
         put("/projectCategory/#{url_encode(id)}", body: payload)
       end
 
-      # Deletes a project category
+      # Delete a project category
       #
       # @param id [Integer, String] The ID of the project category
       # @return [nil]
