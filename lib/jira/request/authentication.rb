@@ -15,7 +15,7 @@ module Jira
       def fetch!(payload)
         response = HTTParty.post(token_endpoint, **request_options(payload))
         body = JSON.parse(response.body.to_s, symbolize_names: true)
-        return body if response.code.to_i.between?(200, 299)
+        return body if response.success?
 
         message = body[:error_description] || body[:error] || response.body
         raise Error::MissingCredentials, "OAuth token refresh failed: #{message}"

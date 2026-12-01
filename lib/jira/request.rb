@@ -50,10 +50,14 @@ module Jira
       end
     end
 
-    %w[get post put patch delete].each do |method|
+    HTTP_METHODS = %w[get post put patch delete].freeze
+
+    HTTP_METHODS.each do |method|
       define_method(method) do |path, options = {}|
         execute_request(method, path, options)
       end
+
+      define_method("agile_#{method}") { |path, opts = {}| execute_request(method, path, opts, api_path: UrlBuilder::AGILE_API_PATH) }
     end
 
     def request_defaults
@@ -63,10 +67,6 @@ module Jira
 
     def api_request_path
       url_builder.api_request_path
-    end
-
-    %w[get post put patch delete].each do |m|
-      define_method("agile_#{m}") { |path, opts = {}| execute_request(m, path, opts, api_path: UrlBuilder::AGILE_API_PATH) }
     end
 
     private

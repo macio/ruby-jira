@@ -65,6 +65,10 @@ module Jira
 
     COMPONENTS.each { |component| include component }
 
+    # Number of trailing characters left readable when a secret is masked in #inspect
+    SECRET_VISIBLE_CHARS = 4
+    SECRET_MASK = "*"
+
     # Names of the API methods the client offers, without configuration accessors and HTTP helpers
     #
     # @return [Array<Symbol>] unsorted
@@ -94,14 +98,14 @@ module Jira
     private
 
     def redact_secret(inspected, key, secret)
-      redacted = only_show_last_four_chars(secret)
+      redacted = mask_secret(secret)
       inspected.sub %(@#{key}="#{secret}"), %(@#{key}="#{redacted}")
     end
 
-    def only_show_last_four_chars(token)
-      return "****" if token.size <= 4
+    def mask_secret(token)
+      return SECRET_MASK * SECRET_VISIBLE_CHARS if token.size <= SECRET_VISIBLE_CHARS
 
-      "#{"*" * (token.size - 4)}#{token[-4..]}"
+      "#{SECRET_MASK * (token.size - SECRET_VISIBLE_CHARS)}#{token[-SECRET_VISIBLE_CHARS..]}"
     end
   end
 end
