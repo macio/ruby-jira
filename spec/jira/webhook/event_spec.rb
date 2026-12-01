@@ -32,4 +32,14 @@ RSpec.describe Jira::Webhook::Event do
       expect(described_class.parse(body)).to eq(webhookEvent: "jira:version_released", version: { name: "1.0" })
     end
   end
+
+  describe "value semantics" do
+    it "is immutable and compares by value", :aggregate_failures do
+      first = described_class.parse(load_fixture("webhook_issue_created.json").read)
+      second = described_class.parse(load_fixture("webhook_issue_created.json").read)
+
+      expect(first).to eq(second)
+      expect(first).to be_frozen
+    end
+  end
 end
