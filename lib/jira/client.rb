@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 module Jira
+  # Entry point to the Jira REST API; each API group is a mixin module in client/
+  #
+  # @example
+  #   client = Jira::Client.new(endpoint: "https://example.atlassian.net", email: "me@example.com", api_token: "...")
+  #   client.myself
   class Client < API
     require_relative "client/agile_issues"
     require_relative "client/attachments"
@@ -67,6 +72,7 @@ module Jira
 
     # Number of trailing characters left readable when a secret is masked in #inspect
     SECRET_VISIBLE_CHARS = 4
+    # Character that replaces the hidden part of a secret in #inspect
     SECRET_MASK = "*"
 
     # Names of the API methods the client offers, without configuration accessors and HTTP helpers
@@ -88,9 +94,12 @@ module Jira
       inspected
     end
 
-    # Utility method for URL encoding of a string.
+    # Percent-encode every byte except the RFC 3986 unreserved characters (A-Z a-z 0-9 - . _ ~)
     #
-    # @return [String]
+    # Applied to path segments such as issue keys; unlike CGI.escape it encodes a space as %20, not +.
+    #
+    # @param url [#to_s] value to encode; converted with to_s
+    # @return [String] ASCII-only encoded string, with multibyte characters encoded byte by byte
     def url_encode(url)
       url.to_s.b.gsub(/[^a-zA-Z0-9_\-.~]/n) { |match| format("%%%02X", match.unpack1("C")) }
     end

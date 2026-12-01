@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Jira
+  # Namespace of the errors raised by the gem; all inherit from {Jira::Error::Base}
   module Error
     # Base class for all Jira errors.
     class Base < StandardError; end
@@ -19,8 +20,12 @@ module Jira
 
     # Custom error class for rescuing from HTTP response errors.
     class ResponseError < Base
+      # Keys, in priority order, under which Jira may put the error text
       POSSIBLE_MESSAGE_KEYS = %i[message error_description error].freeze
 
+      # Build the error from the failed HTTP response
+      #
+      # @param response [HTTParty::Response] response with a 4xx or 5xx status
       def initialize(response)
         @response = response
         super(build_error_message)
@@ -33,9 +38,10 @@ module Jira
         @response.code
       end
 
-      # Body content returned in the HTTP response
+      # Error text taken from the parsed response body
       #
-      # @return [String]
+      # @return [String, Jira::ObjectifiedHash, Array, nil] the `message` entry of a Hash body; otherwise the
+      #   parsed body itself (String, Array or other parsed value), or nil when the body is empty
       def response_message
         parsed_response = @response.parsed_response
         return parsed_response[:message] || parsed_response["message"] if parsed_response.is_a?(Hash)
@@ -162,6 +168,7 @@ module Jira
 
     # Raised when API endpoint returns the HTTP status code 410 (the endpoint has been removed).
     class Gone < ResponseError
+      # Advice appended to the message, because Atlassian removed several v3 endpoints
       MIGRATION_HINT = "This endpoint was removed by Atlassian. For JQL search use search_issues_jql (GET /search/jql)."
 
       private
@@ -198,6 +205,7 @@ module Jira
     # Raised when API endpoint returns the HTTP status code 522.
     class ConnectionTimedOut < ResponseError; end
 
+    # HTTP status codes mapped to the error class raised for them
     STATUS_MAPPINGS = {
       400 => BadRequest,
       401 => Unauthorized,

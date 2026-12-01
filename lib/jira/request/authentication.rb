@@ -2,16 +2,25 @@
 
 module Jira
   class Request
+    # Exchange OAuth 2.0 credentials for an access token at the Atlassian token endpoint
     class OAuthTokenClient
+      # Headers sent with every token endpoint call
       TOKEN_ENDPOINT_HEADERS = {
         "Accept" => "application/json",
         "Content-Type" => "application/json"
       }.freeze
 
+      # @param request [Jira::Request] request object holding the OAuth settings and token endpoint
       def initialize(request:)
         @request = request
       end
 
+      # Call the token endpoint with the given grant payload
+      #
+      # @param payload [Hash{Symbol => String}] grant parameters (+grant_type+, +client_id+, +client_secret+,
+      #   and +refresh_token+ for the refresh grant)
+      # @return [Hash{Symbol => Object}] parsed token response (+access_token+, +expires_in+, ...)
+      # @raise [Jira::Error::MissingCredentials] if the endpoint rejects the request or returns invalid JSON
       def fetch!(payload)
         response = HTTParty.post(token_endpoint, **request_options(payload))
         body = JSON.parse(response.body.to_s, symbolize_names: true)
@@ -48,22 +57,35 @@ module Jira
       end
     end
 
+    # Validate credentials and build the +Authorization+ header for basic and OAuth 2.0 authentication
     class Authenticator
       # Pack directive for RFC 4648 base64 without line breaks. The base64 gem became a bundled gem
       # in Ruby 3.4, so it would have to be a runtime dependency just to call strict_encode64.
       BASE64_NO_LINE_BREAKS = "m0"
+
+      # Seconds subtracted from +expires_in+ so a token is refreshed before it actually expires
       OAUTH_TOKEN_EXPIRY_BUFFER = 30
+
+      # Values accepted for +oauth_grant_type+
       SUPPORTED_OAUTH_GRANT_TYPES = %w[client_credentials refresh_token].freeze
+
+      # Error message raised when an :oauth2 request has neither a usable token nor credentials to fetch one
       OAUTH_MISSING_CREDENTIALS_MESSAGE = [
         "Please provide oauth_access_token or",
         "oauth_client_id/oauth_client_secret (and oauth_refresh_token for refresh_token grant) for :oauth2 auth"
       ].join(" ").freeze
 
+      # @param request [Jira::Request] request object holding the credentials; refreshed tokens are written back to it
+      # @param token_client [OAuthTokenClient] client used to refresh the access token
       def initialize(request:, token_client: OAuthTokenClient.new(request: request))
         @request = request
         @token_client = token_client
       end
 
+      # Resolve the configured authentication type
+      #
+      # @return [Symbol] +:basic+ or +:oauth2+
+      # @raise [Jira::Error::MissingCredentials] if the type is not supported
       def auth_type
         type = (@request.auth_type || Configuration::DEFAULT_AUTH_TYPE).to_sym
         return type if %i[basic oauth2].include?(type)
@@ -71,6 +93,10 @@ module Jira
         raise Error::MissingCredentials, "Unsupported auth_type '#{type}'. Use :basic or :oauth2"
       end
 
+      # Check that the credentials required by the configured authentication type are present
+      #
+      # @return [void]
+      # @raise [Jira::Error::MissingCredentials] if a required credential is blank
       def validate!
         case auth_type
         when :basic
@@ -80,6 +106,13 @@ module Jira
         end
       end
 
+      # Build the +Authorization+ header
+      #
+      # For :oauth2 this may call the token endpoint to refresh an expired or missing access token,
+      # updating the request's token fields and invoking +oauth_token_callback+.
+      #
+      # @return [Hash{String => String}] a single +Authorization+ entry
+      # @raise [Jira::Error::MissingCredentials] if credentials are missing or the token refresh fails
       def authorization_header
         case auth_type
         when :basic

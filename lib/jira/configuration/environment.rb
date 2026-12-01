@@ -6,6 +6,7 @@ module Jira
   module Configuration
     # Reads the JIRA_* environment variables; the only place in the gem that touches ENV.
     class Environment
+      # Options copied verbatim from the JIRA_<KEY> variable, nil when unset
       PLAIN_KEYS = %i[
         endpoint
         email

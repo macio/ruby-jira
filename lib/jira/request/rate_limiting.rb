@@ -15,6 +15,7 @@ module Jira
     #   X-RateLimit-NearLimit - "true" when < 20% capacity remains
     #   RateLimit-Reason      - which limit was exceeded (burst/quota/per-issue)
     class RetryPolicy
+      # HTTP methods that are safe to retry when only a rate-limit hint, not a 429, was received
       IDEMPOTENT_HTTP_METHODS = %w[get head put delete options].freeze
 
       # Unix timestamp threshold: values above this are epoch seconds, not second-counts.
@@ -26,11 +27,23 @@ module Jira
       # Date formats of the rate-limit headers, tried in order: ISO 8601 (Jira Cloud), then HTTP date.
       DATETIME_PARSERS = [Time.method(:iso8601), Time.method(:httpdate)].freeze
 
+      # @param request [Jira::Request] request object providing the +ratelimit_*+ settings
+      # @param rand_proc [#call] returns a random jitter factor for a given range; replaceable for deterministic tests
       def initialize(request:, rand_proc: method(:rand))
         @request = request
         @rand_proc = rand_proc
       end
 
+      # Decide whether a rate-limited request should be sent again
+      #
+      # A 429 is retried for idempotent methods only; other errors (e.g. 503) need a +Retry-After+
+      # or rate-limit reset header as proof that waiting helps.
+      #
+      # @param error [Jira::Error::ResponseError] error raised for the response
+      # @param method [String, Symbol] HTTP method of the request
+      # @param response [HTTParty::Response, nil] response that triggered the error
+      # @param retries_left [Integer] remaining retry budget
+      # @return [Boolean]
       def retryable?(error:, method:, response:, retries_left:)
         return false if retries_left <= 0
         return false unless IDEMPOTENT_HTTP_METHODS.include?(method.to_s)
@@ -39,6 +52,14 @@ module Jira
         response_has_rate_limit_hint?(response)
       end
 
+      # Compute how long to wait before the next attempt
+      #
+      # Prefers +Retry-After+, then +X-RateLimit-Reset+ (or +RateLimit-Reset+), and falls back to
+      # exponential backoff with jitter.
+      #
+      # @param response [HTTParty::Response, nil] response carrying the rate-limit headers
+      # @param retries_left [Integer] remaining retry budget, used to derive the backoff attempt
+      # @return [Float, Integer] seconds to sleep, never negative
       def wait_seconds(response:, retries_left:)
         retry_after = parse_retry_after(response)
         return retry_after if retry_after

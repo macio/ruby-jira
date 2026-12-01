@@ -2,9 +2,17 @@
 
 module Jira
   class Request
+    # Convert a raw JSON response body into the matching Jira wrapper object
     class ResponseParser
       class << self
-        # Returns nil for an empty body (e.g. HTTP 204).
+        # Parse a response body into a paginated wrapper, ObjectifiedHash, Array or boolean
+        #
+        # Offset- and cursor-based pagination formats are detected from the body keys.
+        #
+        # @param body [String, nil] raw response body
+        # @return [PaginatedResponse, CursorPaginatedResponse, ObjectifiedHash, Array, Boolean, nil]
+        #   nil for an empty body (e.g. HTTP 204)
+        # @raise [Jira::Error::Parsing] if the body is not valid JSON or has an unsupported shape
         def parse(body)
           return nil if body.nil? || body.empty?
 
@@ -15,6 +23,11 @@ module Jira
           parse_non_paginated(decoded)
         end
 
+        # Decode a JSON string with symbolized keys
+        #
+        # @param response [String, nil] raw JSON
+        # @return [Hash, Array, Object] decoded value; an empty Hash for a blank input
+        # @raise [Jira::Error::Parsing] if the input is not valid JSON
         def decode(response)
           return {} if response.nil? || response.empty?
 
