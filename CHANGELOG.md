@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-01
+
+### Changed
+
+- **breaking** Bring the gem in line with the updated ruby, rspec, rubocop and yard standards (#32) ([c7ce611](https://github.com/macio/ruby-jira/commit/c7ce611f91c22f4791ae62a9bfdd027312784f0a))
+
 ## [0.7.0] - 2026-11-29
 
 ### Documentation
@@ -79,6 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add initial ruby-jira Jira API client gem ([09c7c53](https://github.com/macio/ruby-jira/commit/09c7c5302cec9ccd079d85f0c46466f53775e9da))
 
+[0.8.0]: https://github.com/macio/ruby-jira/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/macio/ruby-jira/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/macio/ruby-jira/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/macio/ruby-jira/compare/v0.4.0...v0.5.0
