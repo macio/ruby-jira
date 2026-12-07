@@ -1,0 +1,17 @@
+module Jira
+  extend Configuration
+
+  self.@facade_client: Jira::Client?
+
+  def self.client: (?Hash[Symbol, untyped] options) -> Jira::Client
+
+  def self.method_missing: (Symbol method, *untyped, **untyped) ?{ (?) -> untyped } -> untyped
+
+  def self.respond_to_missing?: (Symbol | String method_name, ?bool include_private) -> bool
+
+  private def self.facade_client: () -> Jira::Client
+
+  def self.http_proxy: (?String? addr, ?Integer? port, ?String? user, ?String? pass) -> void
+
+  def self.actions: () -> Array[Symbol]
+end

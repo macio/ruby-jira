@@ -1,0 +1,9 @@
+module Jira
+  class Client
+    module ProjectRoles : Jira::Request, Jira::Client::_UrlEncode
+      def project_roles: (Integer | String project_id_or_key) -> Jira::ObjectifiedHash
+
+      def project_role: (Integer | String project_id_or_key, Integer | String id, ?params options) -> Jira::ObjectifiedHash
+    end
+  end
+end

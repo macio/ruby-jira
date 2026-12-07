@@ -45,7 +45,7 @@ module Jira
         return enum_for(:each_page) unless block_given?
 
         guard = ProgressGuard.new
-        current = self
+        current = self #: Pagination::page
         loop do
           yield current
           break unless current.next_page?
@@ -101,13 +101,16 @@ module Jira
 
       # Follow an absolute `nextPage` link under the API its path names (platform or Agile),
       # whether the link points at the site or at the OAuth gateway.
+      # Callers raise Error::Pagination first when no client is set.
       def get_by_link(link)
-        path = URI.parse(link).request_uri
+        client = @client #: Jira::Request
+        uri = URI.parse(link) #: URI::HTTP
+        path = uri.request_uri
         agile = path.index(Request::UrlBuilder::AGILE_API_PATH)
-        return @client.agile_get(path[(agile + Request::UrlBuilder::AGILE_API_PATH.length)..]) if agile
+        return client.agile_get(path[(agile + Request::UrlBuilder::AGILE_API_PATH.length)..].to_s) if agile
 
         platform = path.index(Request::UrlBuilder::PLATFORM_API_PATH)
-        @client.get(platform ? path[(platform + Request::UrlBuilder::PLATFORM_API_PATH.length)..] : path)
+        client.get(platform ? path[(platform + Request::UrlBuilder::PLATFORM_API_PATH.length)..].to_s : path)
       end
     end
   end

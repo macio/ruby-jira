@@ -1,0 +1,17 @@
+module Jira
+  module Pagination
+    class ProgressGuard
+      @seen_markers: Set[untyped]
+
+      def initialize: () -> void
+
+      def next_page!: (_Page current) -> page
+
+      private
+
+      def remember!: (untyped marker) -> void
+
+      def stalled?: (_Page page, untyped marker) -> boolish
+    end
+  end
+end

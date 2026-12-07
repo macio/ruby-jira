@@ -12,7 +12,7 @@ module Jira
       #
       # @param issue_ids_or_keys [Array<String, Integer>] IDs or keys of the issues to delete
       # @param send_notification [Boolean] Whether to send a notification about the deletion
-      # @return [Hash] Submitted operation with the `taskId` key
+      # @return [Jira::ObjectifiedHash] Submitted operation with the `taskId` key
       # @see https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-bulk-operations/#api-rest-api-3-bulk-issues-delete-post
       def bulk_delete_issues(issue_ids_or_keys, send_notification: false)
         post(

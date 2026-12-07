@@ -1,0 +1,5 @@
+module Jira
+  module Logging
+    def log: (String message) -> void
+  end
+end

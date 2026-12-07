@@ -32,6 +32,7 @@ module Jira
       def inline_nodes(text)
         lines = text.split("\n", -1)
         lines.each_with_index.flat_map do |line, index|
+          # @type var nodes: Array[Jira::ADF::node]
           nodes = line.empty? ? [] : [{ type: "text", text: line }]
           index < lines.size - 1 ? nodes + [{ type: "hardBreak" }] : nodes
         end

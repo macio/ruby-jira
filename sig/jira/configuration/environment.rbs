@@ -1,0 +1,30 @@
+module Jira
+  module Configuration
+    class Environment
+      # Source of the JIRA_* variables, ENV by default
+      interface _Env
+        def fetch: (String name, untyped default) -> untyped
+      end
+
+      PLAIN_KEYS: Array[Symbol]
+
+      @env: _Env
+
+      def initialize: (?_Env env) -> void
+
+      def to_h: () -> Hash[Symbol, untyped]
+
+      private
+
+      def httparty_options: () -> Hash[Symbol, untyped]?
+
+      def symbolize_keys: (untyped value) -> untyped
+
+      def integer: (String name, Integer default) -> Integer
+
+      def float: (String name, Float default) -> Float
+
+      def parse: [T] (String name, T default, String description) { (String value) -> T } -> T
+    end
+  end
+end

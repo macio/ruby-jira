@@ -21,7 +21,8 @@ Gem::Specification.new do |spec|
   spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
   spec.metadata["rubygems_mfa_required"] = "true"
 
-  spec.files = Dir["{exe,lib}/**/*", "LICENSE.txt", "README.md", "CHANGELOG.md"]
+  spec.files = Dir["{exe,lib}/**/*", "sig/**/*.rbs", "sig/manifest.yaml", "LICENSE.txt", "README.md", "CHANGELOG.md"]
+    .reject { |file| file.start_with?("sig/vendor/") }
   spec.bindir = "exe"
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]

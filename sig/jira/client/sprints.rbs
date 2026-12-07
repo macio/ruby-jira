@@ -1,0 +1,29 @@
+module Jira
+  class Client
+    module Sprints : Jira::Request, Jira::Client::_UrlEncode
+      def create_sprint: (?params payload) -> Jira::ObjectifiedHash
+
+      def sprint: (Integer sprint_id) -> Jira::ObjectifiedHash
+
+      def update_sprint: (Integer sprint_id, ?params payload) -> Jira::ObjectifiedHash
+
+      def replace_sprint: (Integer sprint_id, ?params payload) -> Jira::ObjectifiedHash
+
+      def delete_sprint: (Integer sprint_id) -> nil
+
+      def sprint_issues: (Integer sprint_id, ?params options) -> Jira::PaginatedResponse
+
+      def move_issues_to_sprint: (Integer sprint_id, issues: Array[String]) -> nil
+
+      def sprint_property_keys: (Integer sprint_id) -> Jira::ObjectifiedHash
+
+      def sprint_property: (Integer sprint_id, String property_key) -> Jira::ObjectifiedHash
+
+      def set_sprint_property: (Integer sprint_id, String property_key, ?params value) -> nil
+
+      def delete_sprint_property: (Integer sprint_id, String property_key) -> nil
+
+      def swap_sprint: (Integer sprint_id, sprint_to_swap_with: Integer) -> nil
+    end
+  end
+end

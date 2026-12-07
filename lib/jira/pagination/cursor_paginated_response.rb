@@ -29,7 +29,7 @@ module Jira
 
     # @!attribute [rw] client
     #   Client used to follow +nextPage+ URLs; set by the Request layer
-    #   @return [Jira::Client, nil]
+    #   @return [Jira::Request, nil]
     # @!attribute [rw] next_page_fetcher
     #   Callable that re-issues the original request with the given cursor value; set by the Request layer
     #   @return [Proc, nil]
@@ -85,9 +85,11 @@ module Jira
     def next_page
       return nil unless next_page?
       return next_page_by_link unless @next_page_url.to_s.empty?
-      raise Error::Pagination, "next_page_fetcher not set on CursorPaginatedResponse" unless @next_page_fetcher
 
-      @next_page_fetcher.call(next_page_locator)
+      fetcher = @next_page_fetcher
+      raise Error::Pagination, "next_page_fetcher not set on CursorPaginatedResponse" unless fetcher
+
+      fetcher.call(next_page_locator)
     end
 
     # Name of the request parameter that carries the next-page cursor
@@ -133,7 +135,7 @@ module Jira
     def next_page_by_link
       raise Error::Pagination, "client not set on CursorPaginatedResponse" unless @client
 
-      get_by_link(@next_page_url)
+      get_by_link(@next_page_url.to_s)
     end
 
     def detect_items_array(body)

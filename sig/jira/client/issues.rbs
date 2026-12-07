@@ -1,0 +1,45 @@
+module Jira
+  class Client
+    module Issues : Jira::Request, Jira::Client::_UrlEncode
+      def create_issue: (?params payload) -> Jira::ObjectifiedHash
+
+      def bulk_create_issues: (?params payload) -> Jira::ObjectifiedHash
+
+      def issue: (Integer | String issue_id_or_key, ?params options) -> Jira::ObjectifiedHash
+
+      def edit_issue: (Integer | String issue_id_or_key, ?params payload, ?params options) -> (Jira::ObjectifiedHash | nil)
+
+      def delete_issue: (Integer | String issue_id_or_key, ?params options) -> nil
+
+      def assign_issue: (Integer | String issue_id_or_key, ?params payload) -> nil
+
+      def issue_transitions: (Integer | String issue_id_or_key, ?params options) -> Jira::ObjectifiedHash
+
+      def transition_issue: (Integer | String issue_id_or_key, ?params payload) -> nil
+
+      def issue_changelog: (Integer | String issue_id_or_key, ?params options) -> Jira::PaginatedResponse
+
+      def issue_watchers: (Integer | String issue_id_or_key) -> Jira::ObjectifiedHash
+
+      def add_watcher: (Integer | String issue_id_or_key, String account_id) -> nil
+
+      def remove_watcher: (Integer | String issue_id_or_key, account_id: String) -> nil
+
+      def issue_votes: (Integer | String issue_id_or_key) -> Jira::ObjectifiedHash
+
+      def add_vote: (Integer | String issue_id_or_key) -> nil
+
+      def remove_vote: (Integer | String issue_id_or_key) -> nil
+
+      def issue_remote_links: (Integer | String issue_id_or_key, ?params options) -> Array[Jira::ObjectifiedHash]
+
+      def create_or_update_remote_link: (Integer | String issue_id_or_key, ?params payload) -> Jira::ObjectifiedHash
+
+      def remote_link: (Integer | String issue_id_or_key, Integer | String link_id) -> Jira::ObjectifiedHash
+
+      def update_remote_link: (Integer | String issue_id_or_key, Integer | String link_id, ?params payload) -> nil
+
+      def delete_remote_link: (Integer | String issue_id_or_key, Integer | String link_id) -> nil
+    end
+  end
+end

@@ -238,6 +238,26 @@ RSpec.describe Jira::Request do
       expect(Kernel).to have_received(:sleep).with(be_between(1.4, 2.6)).once
     end
 
+    it "starts the backoff from the base delay when a request allows more retries than configured",
+      :aggregate_failures do
+      request.ratelimit_base_delay = 1.0
+      stub_request(:get, path).to_return(status: 429, body: "{}")
+
+      expect { request.get("/project/TEST", ratelimit_retries: 3) }.to raise_error(Jira::Error::TooManyRequests)
+      expect(a_request(:get, path)).to have_been_made.times(4)
+      expect(Kernel).to have_received(:sleep).with(be_between(0.7, 1.3)).ordered
+      expect(Kernel).to have_received(:sleep).with(be_between(1.4, 2.6)).ordered
+      expect(Kernel).to have_received(:sleep).with(be_between(2.8, 5.2)).ordered
+    end
+
+    it "starts the backoff from the base delay when a request allows fewer retries than configured" do
+      request.ratelimit_base_delay = 1.0
+      stub_request(:get, path).to_return(status: 429, body: "{}")
+
+      expect { request.get("/project/TEST", ratelimit_retries: 1) }.to raise_error(Jira::Error::TooManyRequests)
+      expect(Kernel).to have_received(:sleep).with(be_between(0.7, 1.3)).once
+    end
+
     it "makes ratelimit_retries + 1 requests in total and sleeps once per retry", :aggregate_failures do
       stub_request(:get, path).to_return(status: 429, headers: { "Retry-After" => "1" }, body: "{}")
 

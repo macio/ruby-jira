@@ -1,0 +1,7 @@
+# Standard libraries the signatures depend on; read by `rbs collection` in projects that use this gem.
+dependencies:
+  - name: json
+  - name: uri
+  - name: time
+  - name: yaml
+  - name: logger

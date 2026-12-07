@@ -1,0 +1,15 @@
+module Jira
+  class Client
+    module Versions : Jira::Request, Jira::Client::_UrlEncode
+      def create_version: (?params payload) -> Jira::ObjectifiedHash
+
+      def version: (Integer | String id) -> Jira::ObjectifiedHash
+
+      def update_version: (Integer | String id, ?params payload) -> Jira::ObjectifiedHash
+
+      def delete_version: (Integer | String id) -> nil
+
+      def project_versions: (Integer | String project_id_or_key) -> Array[Jira::ObjectifiedHash]
+    end
+  end
+end

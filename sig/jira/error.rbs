@@ -1,0 +1,114 @@
+module Jira
+  module Error
+    class Base < StandardError
+    end
+
+    class MissingCredentials < Base
+    end
+
+    class InvalidConfiguration < Base
+    end
+
+    class Parsing < Base
+    end
+
+    class Pagination < Base
+    end
+
+    # What ResponseError reads from a failed response; an HTTParty::Response in practice
+    interface _Response
+      def code: () -> Integer
+
+      def parsed_response: () -> untyped
+
+      def request: () -> untyped
+
+      def headers: () -> untyped
+
+      def to_s: () -> String
+
+      def respond_to?: (Symbol name, ?bool include_all) -> bool
+    end
+
+    class ResponseError < Base
+      POSSIBLE_MESSAGE_KEYS: Array[Symbol]
+
+      @response: _Response
+
+      def initialize: (_Response response) -> void
+
+      def response_status: () -> Integer
+
+      def response_message: () -> untyped
+
+      def error_code: () -> String
+
+      private
+
+      def build_error_message: () -> String
+
+      def check_error_keys: (untyped response) -> untyped
+
+      def classified_response: () -> untyped
+
+      def handle_message: (untyped message) -> untyped
+
+      def formatted_hash_value: (untyped value) -> String
+
+      def present_value?: (untyped value) -> bool
+
+      def hash_message: (Hash[untyped, untyped] response) -> untyped
+
+      def object_message: (untyped response) -> untyped
+
+      def compact_hash_response: (untyped response) -> Hash[untyped, untyped]?
+    end
+
+    class BadRequest < ResponseError
+    end
+
+    class Unauthorized < ResponseError
+    end
+
+    class Forbidden < ResponseError
+    end
+
+    class NotFound < ResponseError
+    end
+
+    class Gone < ResponseError
+      MIGRATION_HINT: String
+    end
+
+    class MethodNotAllowed < ResponseError
+    end
+
+    class NotAcceptable < ResponseError
+    end
+
+    class Conflict < ResponseError
+    end
+
+    class Unprocessable < ResponseError
+    end
+
+    class TooManyRequests < ResponseError
+    end
+
+    class InternalServerError < ResponseError
+    end
+
+    class BadGateway < ResponseError
+    end
+
+    class ServiceUnavailable < ResponseError
+    end
+
+    class ConnectionTimedOut < ResponseError
+    end
+
+    STATUS_MAPPINGS: Hash[Integer, singleton(ResponseError)]
+
+    def self.klass: (HTTParty::Response response) -> singleton(ResponseError)?
+  end
+end

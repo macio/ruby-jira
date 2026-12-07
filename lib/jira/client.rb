@@ -87,10 +87,10 @@ module Jira
     # @return [String]
     def inspect
       inspected = super
-      inspected = redact_secret(inspected, :api_token, @api_token) if @api_token
-      inspected = redact_secret(inspected, :oauth_access_token, @oauth_access_token) if @oauth_access_token
-      inspected = redact_secret(inspected, :oauth_client_secret, @oauth_client_secret) if @oauth_client_secret
-      inspected = redact_secret(inspected, :oauth_refresh_token, @oauth_refresh_token) if @oauth_refresh_token
+      %i[api_token oauth_access_token oauth_client_secret oauth_refresh_token].each do |key|
+        secret = instance_variable_get("@#{key}")
+        inspected = redact_secret(inspected, key, secret) if secret
+      end
       inspected
     end
 

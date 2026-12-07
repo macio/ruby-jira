@@ -115,6 +115,7 @@ module Jira
     # so the next call builds one from the changed configuration.
     VALID_OPTIONS_KEYS.each do |key|
       define_method("#{key}=") do |value|
+        # @type self: Jira::Configuration
         instance_variable_set("@#{key}", value)
         @facade_client = nil
       end

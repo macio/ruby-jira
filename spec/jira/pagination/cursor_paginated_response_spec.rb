@@ -50,11 +50,12 @@ RSpec.describe Jira::CursorPaginatedResponse do
     end
 
     it "calls the fetcher with the token" do
+      next_page = instance_double(described_class)
       fetcher = instance_double(Proc)
-      allow(fetcher).to receive(:call).with("token-abc").and_return(:next_page_result)
+      allow(fetcher).to receive(:call).with("token-abc").and_return(next_page)
       response.next_page_fetcher = fetcher
 
-      expect(response.next_page).to eq(:next_page_result)
+      expect(response.next_page).to eq(next_page)
     end
   end
 

@@ -1,0 +1,59 @@
+module Jira
+  class Client < API
+    # Self-type of the API group modules: they call the HTTP helpers of Jira::Request and #url_encode.
+    # (A `: Jira::Client` self-type would be a recursive ancestor, since Client includes them.)
+    # Request body or query parameters passed to Jira as they are; keys may be symbols or strings.
+    type params = Hash[Symbol | String, untyped]
+
+    interface _UrlEncode
+      def url_encode: (_ToS url) -> String
+    end
+
+    include AgileIssues
+    include Attachments
+    include AuditRecords
+    include Boards
+    include BulkIssues
+    include Components
+    include Epics
+    include Fields
+    include Filters
+    include Groups
+    include IssueChangelogs
+    include IssueComments
+    include IssueLinks
+    include IssueSearch
+    include IssueWorklogs
+    include Issues
+    include Metadata
+    include ProjectCategories
+    include ProjectPermissionSchemes
+    include ProjectProperties
+    include ProjectRoles
+    include Projects
+    include Screens
+    include Sprints
+    include TimeTracking
+    include Users
+    include Versions
+    include Workflows
+
+    COMPONENTS: Array[Module]
+
+    SECRET_VISIBLE_CHARS: Integer
+
+    SECRET_MASK: String
+
+    def self.actions: () -> Array[Symbol]
+
+    def inspect: () -> String
+
+    def url_encode: (_ToS url) -> String
+
+    private
+
+    def redact_secret: (String inspected, Symbol key, String secret) -> String
+
+    def mask_secret: (String token) -> String
+  end
+end

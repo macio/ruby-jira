@@ -24,6 +24,30 @@ bundle exec rspec spec/jira/client/users_live_spec.rb
 
 `.rspec` excludes `*_live_spec.rb` from the default run. Passing a file path explicitly still runs it, which is how `rake live` works.
 
+## Type checking
+
+The gem ships RBS signatures in `sig/` (`sig/vendor/` is not packaged; it only patches third-party signatures so the gem itself can be type checked). `lib/` is checked with Steep (`Steepfile`, default diagnostics; warnings count as failures). Third-party and stdlib signatures come from `rbs collection` (`rbs_collection.yaml`, lock committed, installed into the git-ignored `.gem_rbs_collection/`).
+
+```bash
+# Install third-party signatures (once after cloning, and after Gemfile.lock changes)
+bundle exec rbs collection install
+
+# Validate the signatures
+bundle exec rake rbs:validate
+
+# Type check lib/ (same as bundle exec steep check)
+bundle exec rake steep
+
+# Unit specs (live specs excluded) with RBS::Test checking every call into Jira::* against the signatures
+bundle exec rake rbs:test
+```
+
+`bundle exec rake` runs spec, rubocop and steep.
+
+CI job `types` runs validate and steep on Ruby 3.3 and 3.4, and `rbs:test` on 3.4 only. On 3.3 the RBS::Test hooks turn the request options hash into keywords and break every request; the plain specs still run on 3.3.
+
+When you add or change a method in `lib/`, update the matching file under `sig/` (same path, `.rbs`) in the same commit; types follow the YARD tags.
+
 ## Live setup
 
 Create a `.env` file in the repository root (it is git-ignored):
@@ -56,7 +80,8 @@ Requirements, checked before the first live example runs:
    - Stub the response with `stub_get` / `stub_post` and the recorded fixture name.
    - For methods that build a request body, assert it against the recorded payload: `a_post(path).with(body: fixture_json("<name>_request"))`.
    - Read expected values from the fixture instead of hard-coding IDs, dates or names that change on every recording.
-5. Review `git diff spec/fixtures` before committing (see below).
+5. Update `sig/jira/client/<group>.rbs` for the new or changed method, then run `bundle exec rake steep` and `bundle exec rake rbs:test` (see Type checking).
+6. Review `git diff spec/fixtures` before committing (see below).
 
 Edge cases that cannot be recorded (errors, `429` with `Retry-After`, multi-page pagination) keep hand-written fixtures and stubs.
 

@@ -1,0 +1,57 @@
+module Jira
+  class Client
+    module Boards : Jira::Request, Jira::Client::_UrlEncode
+      def boards: (?params options) -> Jira::PaginatedResponse
+
+      def create_board: (?params payload) -> Jira::ObjectifiedHash
+
+      def boards_for_filter: (Integer filter_id, ?params options) -> Jira::PaginatedResponse
+
+      def board: (Integer board_id) -> Jira::ObjectifiedHash
+
+      def delete_board: (Integer board_id) -> nil
+
+      def board_backlog: (Integer board_id, ?params options) -> Jira::PaginatedResponse
+
+      def board_configuration: (Integer board_id) -> Jira::ObjectifiedHash
+
+      def board_epics: (Integer board_id, ?params options) -> Jira::PaginatedResponse
+
+      def board_issues_without_epic: (Integer board_id, ?params options) -> Jira::PaginatedResponse
+
+      def board_epic_issues: (Integer board_id, Integer epic_id, ?params options) -> Jira::PaginatedResponse
+
+      def board_features: (Integer board_id) -> Jira::ObjectifiedHash
+
+      def toggle_board_feature: (Integer board_id, ?params payload) -> Jira::ObjectifiedHash
+
+      def board_issues: (Integer board_id, ?params options) -> Jira::PaginatedResponse
+
+      def move_issues_to_board: (Integer board_id, issues: Array[String]) -> (Jira::ObjectifiedHash | nil)
+
+      def board_projects: (Integer board_id, ?params options) -> Jira::PaginatedResponse
+
+      def board_projects_full: (Integer board_id, ?params options) -> Jira::PaginatedResponse
+
+      def board_property_keys: (Integer board_id) -> Jira::ObjectifiedHash
+
+      def board_property: (Integer board_id, String property_key) -> Jira::ObjectifiedHash
+
+      def set_board_property: (Integer board_id, String property_key, ?params value) -> nil
+
+      def delete_board_property: (Integer board_id, String property_key) -> nil
+
+      def board_quick_filters: (Integer board_id, ?params options) -> Jira::PaginatedResponse
+
+      def board_quick_filter: (Integer board_id, Integer quick_filter_id) -> Jira::ObjectifiedHash
+
+      def board_reports: (Integer board_id) -> Jira::ObjectifiedHash
+
+      def board_sprints: (Integer board_id, ?params options) -> Jira::PaginatedResponse
+
+      def board_sprint_issues: (Integer board_id, Integer sprint_id, ?params options) -> Jira::PaginatedResponse
+
+      def board_versions: (Integer board_id, ?params options) -> Jira::PaginatedResponse
+    end
+  end
+end

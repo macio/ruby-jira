@@ -1,0 +1,96 @@
+module Jira
+  class Request
+    include HTTParty
+    extend HTTParty::ClassMethods
+    include Logging
+
+    type options = Hash[Symbol, untyped]
+
+    OAUTH_MISSING_CREDENTIALS_MESSAGE: String
+
+    HTTP_METHODS: Array[String]
+
+    @authenticator: Authenticator?
+
+    @retry_policy: RetryPolicy?
+
+    @params_builder: ParamsBuilder?
+
+    @url_builder: UrlBuilder?
+
+    attr_accessor endpoint: String?
+    attr_accessor auth_type: Symbol?
+    attr_accessor email: String?
+    attr_accessor api_token: String?
+    attr_accessor oauth_access_token: String?
+    attr_accessor oauth_client_id: String?
+    attr_accessor oauth_client_secret: String?
+    attr_accessor oauth_refresh_token: String?
+    attr_accessor oauth_grant_type: String?
+    attr_accessor oauth_token_endpoint: String?
+    attr_accessor oauth_access_token_expires_at: Time?
+    attr_accessor cloud_id: String?
+    attr_accessor httparty: Hash[Symbol, untyped]?
+    attr_accessor ratelimit_retries: Integer?
+    attr_accessor ratelimit_base_delay: (Float | Integer)?
+    attr_accessor ratelimit_max_delay: (Float | Integer)?
+
+    def self.parse: (String? body) -> untyped
+
+    def self.decode: (String? response) -> untyped
+
+    # Parsed response bodies are dynamic JSON: callers declare the concrete type they expect.
+    def get: (String path, ?options options) -> untyped
+    def post: (String path, ?options options) -> untyped
+    def put: (String path, ?options options) -> untyped
+    def patch: (String path, ?options options) -> untyped
+    def delete: (String path, ?options options) -> untyped
+    def agile_get: (String path, ?options opts) -> untyped
+    def agile_post: (String path, ?options opts) -> untyped
+    def agile_put: (String path, ?options opts) -> untyped
+    def agile_patch: (String path, ?options opts) -> untyped
+    def agile_delete: (String path, ?options opts) -> untyped
+
+    def request_defaults: () -> void
+
+    def api_request_path: () -> String
+
+    private
+
+    def execute_request: (String method, String path, options options, ?api_path: String) -> untyped
+
+    def validate!: (HTTParty::Response response) -> untyped
+
+    def perform_request_with_retry: (String method, String url, options params, Integer max_retries, ?attempt: Integer) -> untyped
+
+    def setup_pagination_fetcher!: (untyped result, String method, String path, options options, ?api_path: String) -> void
+
+    def next_page_lambda: (method: String, path: String, options: options, key: Symbol, ?api_path: String) -> ^(untyped) -> untyped
+
+    def duplicate_request_options: (options options) -> options
+
+    def inject_pagination_parameter!: (options: options, method: String, key: Symbol, value: untyped) -> void
+
+    def pagination_parameter_target: (method: String, options: options) -> (:query | :body)
+
+    def perform_request: (String method, String url, options params) -> HTTParty::Response
+
+    def take_retries_left!: (options params) -> Integer
+
+    def build_url: (String path, ?api_path: String) -> String
+
+    def authorization_header: () -> Hash[String, String]
+
+    def should_retry?: (Jira::Error::ResponseError error, String method, HTTParty::Response? response, Integer retries_left) -> bool
+
+    def validate_endpoint!: () -> void
+
+    def authenticator: () -> Authenticator
+
+    def retry_policy: () -> RetryPolicy
+
+    def params_builder: () -> ParamsBuilder
+
+    def url_builder: () -> UrlBuilder
+  end
+end

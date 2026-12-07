@@ -1,0 +1,66 @@
+module Jira
+  module Configuration
+    # Called with the new tokens after an OAuth refresh
+    interface _TokenCallback
+      def call: (access_token: String, refresh_token: String?, expires_at: Time?) -> void
+    end
+
+    VALID_OPTIONS_KEYS: Array[Symbol]
+    DEFAULT_USER_AGENT: String
+    DEFAULT_AUTH_TYPE: Symbol
+    DEFAULT_RATELIMIT_RETRIES: Integer
+    DEFAULT_RATELIMIT_BASE_DELAY: Float
+    DEFAULT_RATELIMIT_MAX_DELAY: Float
+    DEFAULT_OAUTH_TOKEN_ENDPOINT: String
+
+    @facade_client: Jira::Client?
+
+    attr_reader endpoint: String?
+    attr_reader user_agent: String?
+    attr_reader httparty: Hash[Symbol, untyped]?
+    attr_reader auth_type: Symbol?
+    attr_reader email: String?
+    attr_reader api_token: String?
+    attr_reader oauth_access_token: String?
+    attr_reader oauth_access_token_expires_at: Time?
+    attr_reader oauth_client_id: String?
+    attr_reader oauth_client_secret: String?
+    attr_reader oauth_refresh_token: String?
+    attr_reader oauth_grant_type: String?
+    attr_reader oauth_token_endpoint: String?
+    attr_reader cloud_id: String?
+    attr_reader ratelimit_retries: Integer?
+    attr_reader ratelimit_base_delay: (Float | Integer)?
+    attr_reader ratelimit_max_delay: (Float | Integer)?
+    attr_reader logger: Logger?
+
+    def endpoint=: (String? value) -> void
+    def user_agent=: (String? value) -> void
+    def httparty=: (Hash[Symbol, untyped]? value) -> void
+    def auth_type=: (Symbol? value) -> void
+    def email=: (String? value) -> void
+    def api_token=: (String? value) -> void
+    def oauth_access_token=: (String? value) -> void
+    def oauth_access_token_expires_at=: (Time? value) -> void
+    def oauth_client_id=: (String? value) -> void
+    def oauth_client_secret=: (String? value) -> void
+    def oauth_refresh_token=: (String? value) -> void
+    def oauth_grant_type=: (String? value) -> void
+    def oauth_token_endpoint=: (String? value) -> void
+    def cloud_id=: (String? value) -> void
+    def ratelimit_retries=: (Integer? value) -> void
+    def ratelimit_base_delay=: ((Float | Integer)? value) -> void
+    def ratelimit_max_delay=: ((Float | Integer)? value) -> void
+    def logger=: (Logger? value) -> void
+
+    def store_oauth_tokens: (access_token: String, refresh_token: String?, expires_at: Time?) -> void
+
+    def self.extended: (Configuration base) -> void
+
+    def configure: [T] () { (self) -> T } -> T
+
+    def options: () -> Hash[Symbol, untyped]
+
+    def reset: () -> void
+  end
+end

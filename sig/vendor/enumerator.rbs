@@ -1,0 +1,5 @@
+# Enumerator::Lazy in the rbs core signatures inherits the eager Enumerable#flat_map (-> Array).
+class Enumerator::Lazy[out E, out R = void]
+  def flat_map: [U] () { (E) -> (Array[U] | U) } -> Enumerator::Lazy[U, R]
+              | ...
+end

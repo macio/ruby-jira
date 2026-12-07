@@ -1,0 +1,11 @@
+module Jira
+  class API < Request
+    attr_accessor user_agent: String?
+
+    attr_accessor logger: Logger?
+
+    attr_accessor oauth_token_callback: Configuration::_TokenCallback?
+
+    def initialize: (?Hash[Symbol, untyped] options) -> void
+  end
+end

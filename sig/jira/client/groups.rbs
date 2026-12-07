@@ -1,0 +1,13 @@
+module Jira
+  class Client
+    module Groups : Jira::Request, Jira::Client::_UrlEncode
+      def group: (String name, ?params options) -> Jira::ObjectifiedHash
+
+      def group_members: (String name, ?params options) -> Jira::PaginatedResponse
+
+      def add_user_to_group: (String name, String account_id) -> Jira::ObjectifiedHash
+
+      def remove_user_from_group: (String name, String account_id) -> nil
+    end
+  end
+end

@@ -1,0 +1,25 @@
+module Jira
+  class Client
+    module IssueWorklogs : Jira::Request, Jira::Client::_UrlEncode
+      def issue_worklogs: (Integer | String issue_id_or_key, ?params options) -> Jira::PaginatedResponse
+
+      def add_worklog: (Integer | String issue_id_or_key, ?params payload, ?params options) -> Jira::ObjectifiedHash
+
+      def bulk_delete_worklogs: (Integer | String issue_id_or_key, ?params payload) -> nil
+
+      def bulk_move_worklogs: (Integer | String issue_id_or_key, ?params payload) -> nil
+
+      def worklog: (Integer | String issue_id_or_key, Integer | String worklog_id, ?params options) -> Jira::ObjectifiedHash
+
+      def update_worklog: (Integer | String issue_id_or_key, Integer | String worklog_id, ?params payload, ?params options) -> Jira::ObjectifiedHash
+
+      def delete_worklog: (Integer | String issue_id_or_key, Integer | String worklog_id, ?params options) -> nil
+
+      def deleted_worklog_ids: (?params options) -> Jira::CursorPaginatedResponse
+
+      def worklogs_for_ids: (?params payload, ?params options) -> Array[Jira::ObjectifiedHash]
+
+      def updated_worklog_ids: (?params options) -> Jira::CursorPaginatedResponse
+    end
+  end
+end

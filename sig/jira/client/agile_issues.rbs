@@ -1,0 +1,13 @@
+module Jira
+  class Client
+    module AgileIssues : Jira::Request, Jira::Client::_UrlEncode
+      def rank_issues: (?params payload) -> (Jira::ObjectifiedHash | nil)
+
+      def agile_issue: (String issue_id_or_key, ?params options) -> Jira::ObjectifiedHash
+
+      def issue_estimation: (String issue_id_or_key, ?params options) -> Jira::ObjectifiedHash
+
+      def update_issue_estimation: (String issue_id_or_key, ?params payload, ?params options) -> Jira::ObjectifiedHash
+    end
+  end
+end

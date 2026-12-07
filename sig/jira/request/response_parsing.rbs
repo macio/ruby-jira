@@ -1,0 +1,35 @@
+module Jira
+  class Request
+    class ResponseParser
+      type parsed = Jira::PaginatedResponse | Jira::CursorPaginatedResponse | Jira::ObjectifiedHash | Array[untyped] | bool | nil
+
+      def self.parse: (String? body) -> parsed
+
+      def self.decode: (String? response) -> untyped
+
+      private def self.parse_paginated: (untyped decoded) -> (Jira::PaginatedResponse | Jira::CursorPaginatedResponse)?
+
+      private def self.parse_non_paginated: (untyped decoded) -> (Jira::ObjectifiedHash | Array[untyped] | bool)
+
+      private def self.pagination_model: (untyped body) -> (:cursor | :offset)?
+
+      private def self.offset_paginated?: (Hash[Symbol, untyped] body) -> bool
+
+      private def self.cursor_paginated?: (Hash[Symbol, untyped] body) -> bool
+
+      private def self.cursor_by_token?: (Hash[Symbol, untyped] body) -> bool
+
+      private def self.cursor_by_cursor?: (Hash[Symbol, untyped] body) -> bool
+
+      private def self.cursor_by_link?: (Hash[Symbol, untyped] body) -> bool
+
+      private def self.cursor_last_page_without_token?: (Hash[Symbol, untyped] body) -> bool
+
+      private def self.cursor_signature?: (Hash[Symbol, untyped] body) -> bool
+
+      private def self.offset_values_signature?: (Hash[Symbol, untyped] body) -> bool
+
+      private def self.offset_generic_signature?: (Hash[Symbol, untyped] body) -> bool
+    end
+  end
+end

@@ -1,0 +1,16 @@
+# Gaps in the HTTParty signatures from ruby/gem_rbs_collection; used only to type check this gem,
+# not shipped with it (see ruby-jira.gemspec).
+module HTTParty
+  class Response
+    # The body is parsed by the parser set on the class (Jira::Request.parse), so its type varies.
+    def parsed_response: () -> untyped
+                       | ...
+
+    # The predicates below are defined at runtime from Net::HTTPResponse classes (CODES_TO_OBJ).
+    def success?: () -> bool
+
+    def client_error?: () -> bool
+
+    def server_error?: () -> bool
+  end
+end

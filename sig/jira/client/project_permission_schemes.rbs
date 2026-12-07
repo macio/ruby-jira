@@ -1,0 +1,13 @@
+module Jira
+  class Client
+    module ProjectPermissionSchemes : Jira::Request, Jira::Client::_UrlEncode
+      def issue_security_level_scheme: (Integer | String project_key_or_id, ?params options) -> Jira::ObjectifiedHash
+
+      def permission_scheme: (Integer | String project_key_or_id, ?params options) -> Jira::ObjectifiedHash
+
+      def project_security_levels: (Integer | String project_key_or_id) -> Jira::ObjectifiedHash
+
+      def assign_permission_scheme: (Integer | String project_key_or_id, scheme_id: Integer, ?options: params) -> Jira::ObjectifiedHash
+    end
+  end
+end

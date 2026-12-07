@@ -1,0 +1,21 @@
+module Jira
+  class Client
+    module Projects : Jira::Request, Jira::Client::_UrlEncode
+      def projects: (?params options) -> Jira::PaginatedResponse
+
+      def project: (Integer | String project_id_or_key, ?params options) -> Jira::ObjectifiedHash
+
+      def archive_project: (Integer | String project_id_or_key) -> nil
+
+      def update_project: (Integer | String project_id_or_key, ?params payload) -> Jira::ObjectifiedHash
+
+      def delete_project: (Integer | String project_id_or_key) -> nil
+
+      def project_statuses: (Integer | String project_id_or_key) -> Array[Jira::ObjectifiedHash]
+
+      def project_issue_type_hierarchy: (Integer | String project_id) -> Jira::ObjectifiedHash
+
+      def project_notification_scheme: (Integer | String project_key_or_id, ?params options) -> Jira::ObjectifiedHash
+    end
+  end
+end

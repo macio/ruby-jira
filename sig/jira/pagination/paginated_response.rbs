@@ -1,0 +1,56 @@
+module Jira
+  class PaginatedResponse
+    include Logging
+    include Pagination::CollectionBehavior
+
+    METADATA_KEYS: Array[Symbol]
+
+    @body: Hash[Symbol, untyped]
+
+    @is_last: untyped
+
+    @next_page: untyped
+
+    attr_accessor client: Jira::Request?
+
+    attr_accessor next_page_fetcher: (^(untyped) -> untyped)?
+
+    attr_reader total: Integer
+
+    attr_reader max_results: Integer
+
+    attr_reader start_at: Integer
+
+    attr_reader self_url: String
+
+    def initialize: (Hash[Symbol, untyped] body) -> void
+
+    def last_page?: () -> bool
+
+    alias has_last_page? last_page?
+
+    def first_page?: () -> bool
+
+    alias has_first_page? first_page?
+
+    def next_page?: () -> bool
+
+    alias has_next_page? next_page?
+
+    def next_page: () -> Pagination::page?
+
+    def pagination_progress_marker: () -> [Integer, String]
+
+    def client_relative_path: (String link) -> String
+
+    private
+
+    def read_position: (Hash[Symbol, untyped] body, Array[untyped] items) -> void
+
+    def read_links: (Hash[Symbol, untyped] body) -> void
+
+    def next_page_by_link: () -> untyped
+
+    def detect_items: (Hash[Symbol, untyped] body) -> [Symbol?, Array[untyped]]
+  end
+end

@@ -611,6 +611,27 @@ e.response_status   # HTTP status code
 e.response_message  # parsed message from response body
 ```
 
+## Type signatures
+
+The gem ships [RBS](https://github.com/ruby/rbs) signatures in `sig/`. In a project that uses `rbs collection`, they are picked up automatically from the installed gem (the gem declares its stdlib dependencies in `sig/manifest.yaml`), so [Steep](https://github.com/soutaro/steep) can check calls into `Jira::Client` without extra configuration:
+
+```bash
+bundle exec rbs collection install
+bundle exec steep check
+```
+
+Two limitations:
+
+- Module-level calls (`Jira.myself`, any `Jira.<client method>`) go through `method_missing` and are not visible to Steep. In type-checked code, create a client and call it directly.
+- Dot access on `Jira::ObjectifiedHash` (`issue.fields.summary`) is also `method_missing` and is not typed. Response bodies are dynamic JSON, so values read from them are `untyped`; use `[]` or `dig`.
+
+```ruby
+client = Jira::Client.new(endpoint: "...", email: "...", api_token: "...")
+issue = client.issue("TEST-1")
+issue[:key]
+issue.dig(:fields, :summary)
+```
+
 ## Testing
 
 Unit specs run offline with `bundle exec rspec`. Live specs run against a Jira test instance with `bundle exec rake live`. See [TESTING.md](TESTING.md) for setup, how to test a new endpoint, and the current limitations.

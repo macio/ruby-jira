@@ -1,0 +1,7 @@
+module Jira
+  class Client
+    module BulkIssues : Jira::Request, Jira::Client::_UrlEncode
+      def bulk_delete_issues: (Array[String | Integer] issue_ids_or_keys, ?send_notification: bool) -> Jira::ObjectifiedHash
+    end
+  end
+end
