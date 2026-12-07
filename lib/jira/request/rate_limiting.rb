@@ -58,16 +58,16 @@ module Jira
       # exponential backoff with jitter.
       #
       # @param response [HTTParty::Response, nil] response carrying the rate-limit headers
-      # @param retries_left [Integer] remaining retry budget, used to derive the backoff attempt
+      # @param attempt [Integer] number of retries already made for this request, 0 before the first one
       # @return [Float, Integer] seconds to sleep, never negative
-      def wait_seconds(response:, retries_left:)
+      def wait_seconds(response:, attempt:)
         retry_after = parse_retry_after(response)
         return retry_after if retry_after
 
         reset_delay = parse_rate_limit_reset(response)
         return reset_delay if reset_delay
 
-        exponential_backoff_wait(retries_left)
+        exponential_backoff_wait(attempt)
       end
 
       private
@@ -127,9 +127,8 @@ module Jira
 
       # Exponential backoff with proportional jitter, per Atlassian recommendations:
       # base_delay * 2^attempt, capped at max_delay, multiplied by rand(0.7..1.3).
-      def exponential_backoff_wait(retries_left)
-        retry_attempt = ratelimit_retries - retries_left
-        multiplier = 2**retry_attempt #: Integer
+      def exponential_backoff_wait(attempt)
+        multiplier = 2**attempt #: Integer
         backoff = [ratelimit_base_delay * multiplier, ratelimit_max_delay].min
         jitter_factor = @rand_proc.call(JITTER_RANGE)
         [backoff * jitter_factor, ratelimit_max_delay].min
@@ -140,10 +139,6 @@ module Jira
         return false unless headers
 
         headers.key?("Retry-After") || headers.key?("X-RateLimit-Reset") || headers.key?("RateLimit-Reset")
-      end
-
-      def ratelimit_retries
-        @request.ratelimit_retries || Configuration::DEFAULT_RATELIMIT_RETRIES
       end
 
       def ratelimit_base_delay

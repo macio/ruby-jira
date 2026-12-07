@@ -219,9 +219,9 @@ module Jira
 
     def execute_request(method, path, options, api_path: UrlBuilder::PLATFORM_API_PATH)
       params = params_builder.build(options)
-      retries_left = take_retries_left!(params)
+      max_retries = take_retries_left!(params)
       log "#{method.upcase} #{path} query=#{options[:query].inspect}"
-      result = perform_request_with_retry(method, path, params, retries_left, api_path:)
+      result = perform_request_with_retry(method, build_url(path, api_path:), params, max_retries)
       log "→ #{result.class}"
       setup_pagination_fetcher!(result, method, path, options, api_path:)
       result
@@ -243,18 +243,19 @@ module Jira
       parsed
     end
 
-    def perform_request_with_retry(method, path, params, retries_left, api_path: UrlBuilder::PLATFORM_API_PATH)
+    # +attempt+ counts the retries made so far; +retry+ keeps its incremented value.
+    def perform_request_with_retry(method, url, params, max_retries, attempt: 0)
       # Only validate! raises the rescued errors, so the response is always set in the rescue clause.
       # @type var response: HTTParty::Response
-      response = perform_request(method, path, params, api_path:)
+      response = perform_request(method, url, params)
       validate!(response)
     rescue Jira::Error::TooManyRequests, Jira::Error::ServiceUnavailable => e
-      raise e unless should_retry?(e, method, response, retries_left)
+      raise e unless should_retry?(e, method, response, max_retries - attempt)
 
-      wait = retry_policy.wait_seconds(response: response, retries_left: retries_left)
-      log "rate limited (HTTP #{response.code}), retrying in #{wait.round(1)}s (#{retries_left - 1} retries left)"
+      wait = retry_policy.wait_seconds(response:, attempt:)
+      attempt += 1
+      log "rate limited (HTTP #{response.code}), retrying in #{wait.round(1)}s (#{max_retries - attempt} retries left)"
       Kernel.sleep(wait)
-      retries_left -= 1
       retry
     end
 
@@ -299,8 +300,8 @@ module Jira
       :query
     end
 
-    def perform_request(method, path, params, api_path: UrlBuilder::PLATFORM_API_PATH)
-      self.class.public_send(method, build_url(path, api_path:), params)
+    def perform_request(method, url, params)
+      self.class.public_send(method, url, params)
     end
 
     def take_retries_left!(params)

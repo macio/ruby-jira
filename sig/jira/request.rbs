@@ -61,7 +61,7 @@ module Jira
 
     def validate!: (HTTParty::Response response) -> untyped
 
-    def perform_request_with_retry: (String method, String path, options params, Integer retries_left, ?api_path: String) -> untyped
+    def perform_request_with_retry: (String method, String url, options params, Integer max_retries, ?attempt: Integer) -> untyped
 
     def setup_pagination_fetcher!: (untyped result, String method, String path, options options, ?api_path: String) -> void
 
@@ -73,7 +73,7 @@ module Jira
 
     def pagination_parameter_target: (method: String, options: options) -> (:query | :body)
 
-    def perform_request: (String method, String path, options params, ?api_path: String) -> HTTParty::Response
+    def perform_request: (String method, String url, options params) -> HTTParty::Response
 
     def take_retries_left!: (options params) -> Integer
 

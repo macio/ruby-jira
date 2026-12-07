@@ -22,7 +22,7 @@ module Jira
 
       def retryable?: (error: Exception, method: String | Symbol, response: HTTParty::Response?, retries_left: Integer) -> bool
 
-      def wait_seconds: (response: HTTParty::Response?, retries_left: Integer) -> (Float | Integer)
+      def wait_seconds: (response: HTTParty::Response?, attempt: Integer) -> (Float | Integer)
 
       private
 
@@ -38,11 +38,9 @@ module Jira
 
       def seconds_until: (Float epoch) -> Float
 
-      def exponential_backoff_wait: (Integer retries_left) -> (Float | Integer)
+      def exponential_backoff_wait: (Integer attempt) -> (Float | Integer)
 
       def response_has_rate_limit_hint?: (HTTParty::Response? response) -> bool
-
-      def ratelimit_retries: () -> Integer
 
       def ratelimit_base_delay: () -> (Float | Integer)
 
