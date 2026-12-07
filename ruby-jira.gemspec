@@ -22,6 +22,7 @@ Gem::Specification.new do |spec|
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir["{exe,lib}/**/*", "sig/**/*.rbs", "sig/manifest.yaml", "LICENSE.txt", "README.md", "CHANGELOG.md"]
+    .reject { |file| file.start_with?("sig/vendor/") }
   spec.bindir = "exe"
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]

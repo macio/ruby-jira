@@ -33,7 +33,8 @@ module Jira
       #
       # @return [String] e.g. +/rest/api/3+ for basic auth or +/ex/jira/<cloud_id>/rest/api/3+ for OAuth
       def api_request_path
-        URI.parse(base_url_for(PLATFORM_API_PATH)).request_uri
+        uri = URI.parse(base_url_for(PLATFORM_API_PATH)) #: URI::HTTP
+        uri.request_uri
       end
 
       private
@@ -86,12 +87,13 @@ module Jira
       private
 
       def merge_httparty_config!(params)
-        params.merge!(@request.httparty) if @request.httparty
+        httparty = @request.httparty
+        params.merge!(httparty) if httparty
       end
 
       # Set per request, not on the HTTParty class, so clients with different user agents do not overwrite each other
       def add_user_agent_header!(params)
-        user_agent = @request.user_agent if @request.respond_to?(:user_agent)
+        user_agent = @request.user_agent if @request.respond_to?(:user_agent) # steep:ignore NoMethod
         return if user_agent.to_s.empty?
 
         params[:headers] = { "User-Agent" => user_agent }.merge(params[:headers] || {})

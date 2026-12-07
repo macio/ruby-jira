@@ -54,7 +54,7 @@ module Jira
       # @return [String]
       def error_code
         if @response.respond_to?(:error_code)
-          @response.error_code
+          @response.error_code # steep:ignore NoMethod
         else
           ""
         end

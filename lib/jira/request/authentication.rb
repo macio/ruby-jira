@@ -88,9 +88,10 @@ module Jira
       # @raise [Jira::Error::MissingCredentials] if the type is not supported
       def auth_type
         type = (@request.auth_type || Configuration::DEFAULT_AUTH_TYPE).to_sym
-        return type if %i[basic oauth2].include?(type)
-
-        raise Error::MissingCredentials, "Unsupported auth_type '#{type}'. Use :basic or :oauth2"
+        case type
+        when :basic, :oauth2 then type
+        else raise Error::MissingCredentials, "Unsupported auth_type '#{type}'. Use :basic or :oauth2"
+        end
       end
 
       # Check that the credentials required by the configured authentication type are present
@@ -163,9 +164,11 @@ module Jira
 
       def oauth_access_token_valid?
         return false unless oauth_access_token_available?
-        return true if @request.oauth_access_token_expires_at.nil?
 
-        Time.now < @request.oauth_access_token_expires_at
+        expires_at = @request.oauth_access_token_expires_at
+        return true if expires_at.nil?
+
+        Time.now < expires_at
       end
 
       def refresh_oauth_access_token!
@@ -198,7 +201,7 @@ module Jira
       def notify_token_callback
         return unless @request.respond_to?(:oauth_token_callback)
 
-        @request.oauth_token_callback&.call(
+        @request.oauth_token_callback&.call( # steep:ignore NoMethod
           access_token:  @request.oauth_access_token,
           refresh_token: @request.oauth_refresh_token,
           expires_at:    @request.oauth_access_token_expires_at

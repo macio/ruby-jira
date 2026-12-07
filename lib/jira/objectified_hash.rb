@@ -16,11 +16,10 @@ module Jira
     # @param hash [Hash{String, Symbol => Object}] hash to wrap; kept as is for {#to_hash}
     def initialize(hash)
       @hash = hash
-      @data = hash.each_with_object({}) do |(key, value), data|
-        sym_key = key.to_sym
+      @data = hash.to_h do |key, value|
         value = self.class.new(value) if value.is_a?(Hash)
         value = value.map { |v| v.is_a?(Hash) ? self.class.new(v) : v } if value.is_a?(Array)
-        data[sym_key] = value
+        [key.to_sym, value]
       end
     end
 

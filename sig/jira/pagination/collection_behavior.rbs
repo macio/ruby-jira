@@ -1,0 +1,43 @@
+module Jira
+  module Pagination
+    # A page that ProgressGuard can move on from
+    interface _Page
+      def next_page?: () -> bool
+
+      def next_page: () -> page?
+
+      def pagination_progress_marker: () -> untyped
+    end
+
+    type page = Jira::PaginatedResponse | Jira::CursorPaginatedResponse
+
+    module CollectionBehavior : _Page
+      @array: Array[untyped]
+
+      @client: Jira::Request?
+
+      def inspect: () -> String
+
+      def method_missing: (Symbol name, *untyped) ?{ (?) -> untyped } -> untyped
+
+      def respond_to_missing?: (Symbol | String method_name, ?bool include_private) -> bool
+
+      def each_page: () { (page) -> void } -> nil
+                   | () -> Enumerator[page, nil]
+
+      def lazy_paginate: () -> Enumerator::Lazy[untyped, untyped]
+
+      def auto_paginate: () -> Array[untyped]
+                       | () { (untyped) -> void } -> nil
+
+      def paginate_with_limit: (Integer limit) -> Array[untyped]
+                             | (Integer limit) { (untyped) -> void } -> nil
+
+      private
+
+      def wrap_items: (Array[untyped] items) -> Array[untyped]
+
+      def get_by_link: (String link) -> untyped
+    end
+  end
+end

@@ -1,0 +1,49 @@
+module Jira
+  class Request
+    class UrlBuilder
+      OAUTH_API_BASE: String
+
+      PLATFORM_API_PATH: String
+
+      AGILE_API_PATH: String
+
+      @request: Jira::Request
+
+      @authenticator: Authenticator
+
+      def initialize: (request: Jira::Request, authenticator: Authenticator) -> void
+
+      def build: (String path, ?api_path: String) -> String
+
+      def api_request_path: () -> String
+
+      private
+
+      def base_url_for: (String api_path) -> String
+
+      def normalized_endpoint: () -> String
+
+      def normalize_path: (String path) -> String
+    end
+
+    class ParamsBuilder
+      @request: Jira::Request
+
+      @authenticator: Authenticator
+
+      def initialize: (request: Jira::Request, authenticator: Authenticator) -> void
+
+      def build: (Hash[Symbol, untyped] options) -> Hash[Symbol, untyped]
+
+      private
+
+      def merge_httparty_config!: (Hash[Symbol, untyped] params) -> void
+
+      def add_user_agent_header!: (Hash[Symbol, untyped] params) -> void
+
+      def add_authorization_header!: (Hash[Symbol, untyped] params) -> void
+
+      def serialize_json_body!: (Hash[Symbol, untyped] params) -> void
+    end
+  end
+end

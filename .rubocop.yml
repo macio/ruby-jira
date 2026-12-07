@@ -24,6 +24,10 @@ Layout/FirstMethodArgumentLineBreak:
 Layout/HashAlignment:
   EnforcedColonStyle: table
 
+# Steep type assertions (`expr #: Type`) are written without the space.
+Layout/LeadingCommentSpace:
+  AllowSteepAnnotation: true
+
 Layout/LineLength:
   Max: 120
 

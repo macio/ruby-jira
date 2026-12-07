@@ -1,0 +1,46 @@
+module Jira
+  class CursorPaginatedResponse
+    include Logging
+    include Pagination::CollectionBehavior
+
+    METADATA_KEYS: Array[Symbol]
+
+    @finished: bool
+
+    attr_accessor client: Jira::Request?
+
+    attr_accessor next_page_fetcher: (^(untyped) -> untyped)?
+
+    attr_reader next_page_token: String?
+
+    attr_reader next_page_cursor: String?
+
+    attr_reader next_page_url: String?
+
+    attr_reader total: Integer
+
+    def initialize: (Hash[Symbol, untyped] body) -> void
+
+    def next_page?: () -> bool
+
+    alias has_next_page? next_page?
+
+    def next_page: () -> Pagination::page?
+
+    def cursor_parameter_key: () -> (:nextPageToken | :cursor)?
+
+    def fetcher_based_pagination?: () -> bool
+
+    def pagination_progress_marker: () -> String?
+
+    private
+
+    def read_cursors: (Hash[Symbol, untyped] body) -> void
+
+    def next_page_locator: () -> String?
+
+    def next_page_by_link: () -> untyped
+
+    def detect_items_array: (Hash[Symbol, untyped] body) -> [Symbol?, Array[untyped]]
+  end
+end

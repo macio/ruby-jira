@@ -1,0 +1,34 @@
+module Jira
+  module Webhook
+    type payload = Hash[Symbol, untyped]
+
+    ISSUE_CREATED: String
+
+    ISSUE_UPDATED: String
+
+    SUPPORTED_EVENTS: Array[String]
+
+    class Event < Data
+      attr_reader webhook_event: String
+
+      attr_reader issue: payload?
+
+      attr_reader user: payload?
+
+      attr_reader changelog: payload?
+
+      attr_reader timestamp: Integer?
+
+      def self.new: (webhook_event: String, issue: payload?, user: payload?, changelog: payload?, timestamp: Integer?) -> instance
+                  | (String webhook_event, payload? issue, payload? user, payload? changelog, Integer? timestamp) -> instance
+
+      def self.parse: (String | Hash[untyped, untyped] body) -> (Event | payload)
+
+      def self.from_payload: (payload payload) -> Event
+
+      def created?: () -> bool
+
+      def updated?: () -> bool
+    end
+  end
+end

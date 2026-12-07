@@ -25,7 +25,7 @@ module Jira
 
     # @!attribute [rw] client
     #   Client used to follow +nextPage+ URLs; set by the Request layer
-    #   @return [Jira::Client, nil]
+    #   @return [Jira::Request, nil]
     # @!attribute [rw] next_page_fetcher
     #   Callable that re-issues the original request with the given +startAt+; set by the Request layer
     #   @return [Proc, nil]
@@ -98,9 +98,11 @@ module Jira
     def next_page
       return nil unless next_page?
       return next_page_by_link unless @next_page.to_s.empty?
-      raise Error::Pagination, "next_page_fetcher not set on PaginatedResponse" unless @next_page_fetcher
 
-      @next_page_fetcher.call(@start_at + @max_results)
+      fetcher = @next_page_fetcher
+      raise Error::Pagination, "next_page_fetcher not set on PaginatedResponse" unless fetcher
+
+      fetcher.call(@start_at + @max_results)
     end
 
     # Identify this page's position so {Pagination::ProgressGuard} can detect an offset that does not advance
@@ -115,8 +117,9 @@ module Jira
     # @param link [String] absolute URL, e.g. a +nextPage+ value
     # @return [String] request URI relative to {Jira::Request#api_request_path}
     def client_relative_path(link)
-      client_endpoint_path = @client.api_request_path
-      URI.parse(link).request_uri.sub(client_endpoint_path, "")
+      client_endpoint_path = @client.api_request_path # steep:ignore NoMethod
+      uri = URI.parse(link) #: URI::HTTP
+      uri.request_uri.sub(client_endpoint_path, "")
     end
 
     private

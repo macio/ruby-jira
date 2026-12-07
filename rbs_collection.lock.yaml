@@ -1,10 +1,6 @@
 ---
 path: ".gem_rbs_collection"
 gems:
-- name: bigdecimal
-  version: 4.1.0
-  source:
-    type: rubygems
 - name: coderay
   version: '1.1'
   source:
@@ -21,6 +17,10 @@ gems:
     revision: c90650f0057fd3d8759d4c2e15363b730ff185e6
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
+- name: dbm
+  version: '0'
+  source:
+    type: stdlib
 - name: fileutils
   version: '0'
   source:
@@ -41,6 +41,18 @@ gems:
   version: '0'
   source:
     type: stdlib
+- name: json
+  version: '0'
+  source:
+    type: stdlib
+- name: logger
+  version: '1.7'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: c90650f0057fd3d8759d4c2e15363b730ff185e6
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
 - name: method_source
   version: '1.1'
   source:
@@ -57,15 +69,27 @@ gems:
     revision: c90650f0057fd3d8759d4c2e15363b730ff185e6
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
-- name: multi_xml
-  version: 0.8.1
+- name: monitor
+  version: '0'
   source:
-    type: rubygems
+    type: stdlib
 - name: net-http
   version: '0'
   source:
     type: stdlib
 - name: net-protocol
+  version: '0'
+  source:
+    type: stdlib
+- name: pstore
+  version: '0.2'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: c90650f0057fd3d8759d4c2e15363b730ff185e6
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
+- name: psych
   version: '0'
   source:
     type: stdlib
@@ -89,11 +113,19 @@ gems:
   version: '0'
   source:
     type: stdlib
+- name: time
+  version: '0'
+  source:
+    type: stdlib
 - name: timeout
   version: '0'
   source:
     type: stdlib
 - name: uri
+  version: '0'
+  source:
+    type: stdlib
+- name: yaml
   version: '0'
   source:
     type: stdlib

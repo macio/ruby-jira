@@ -58,8 +58,8 @@ module Jira
       def symbolize_keys(value)
         return value unless value.is_a?(Hash)
 
-        value.each_with_object({}) do |(key, nested_value), output|
-          output[key.to_sym] = nested_value.is_a?(Hash) ? symbolize_keys(nested_value) : nested_value
+        value.to_h do |key, nested_value|
+          [key.to_sym, nested_value.is_a?(Hash) ? symbolize_keys(nested_value) : nested_value]
         end
       end
 

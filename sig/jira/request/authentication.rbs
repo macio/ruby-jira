@@ -1,0 +1,69 @@
+module Jira
+  class Request
+    class OAuthTokenClient
+      TOKEN_ENDPOINT_HEADERS: Hash[String, String]
+
+      @request: Jira::Request
+
+      def initialize: (request: Jira::Request) -> void
+
+      def fetch!: (Hash[Symbol, untyped] payload) -> Hash[Symbol, untyped]
+
+      private
+
+      def token_endpoint: () -> String
+
+      def request_options: (Hash[Symbol, untyped] payload) -> Hash[Symbol, untyped]
+
+      def proxy_options: () -> Hash[Symbol, untyped]
+    end
+
+    class Authenticator
+      BASE64_NO_LINE_BREAKS: String
+
+      OAUTH_TOKEN_EXPIRY_BUFFER: Integer
+
+      SUPPORTED_OAUTH_GRANT_TYPES: Array[String]
+
+      OAUTH_MISSING_CREDENTIALS_MESSAGE: String
+
+      @request: Jira::Request
+
+      @token_client: OAuthTokenClient
+
+      def initialize: (request: Jira::Request, ?token_client: OAuthTokenClient) -> void
+
+      def auth_type: () -> (:basic | :oauth2)
+
+      def validate!: () -> void
+
+      def authorization_header: () -> Hash[String, String]
+
+      private
+
+      def validate_basic_auth!: () -> void
+
+      def validate_oauth2_auth!: () -> void
+
+      def oauth_access_token_available?: () -> bool
+
+      def oauth_client_credentials_available?: () -> bool
+
+      def oauth_access_token!: () -> String?
+
+      def oauth_access_token_valid?: () -> bool
+
+      def refresh_oauth_access_token!: () -> String?
+
+      def refresh_token_payload: () -> Hash[Symbol, untyped]
+
+      def apply_oauth_tokens!: (Hash[Symbol, untyped] body) -> void
+
+      def notify_token_callback: () -> void
+
+      def update_oauth_expiry: (untyped expires_in) -> void
+
+      def oauth_grant_type: () -> String
+    end
+  end
+end

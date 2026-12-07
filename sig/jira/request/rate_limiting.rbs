@@ -1,0 +1,52 @@
+module Jira
+  class Request
+    class RetryPolicy
+      # Random number source, Kernel#rand by default
+      interface _Rand
+        def call: (Range[Float] range) -> Float
+      end
+
+      IDEMPOTENT_HTTP_METHODS: Array[String]
+
+      UNIX_TIMESTAMP_THRESHOLD: Integer
+
+      JITTER_RANGE: Range[Float]
+
+      DATETIME_PARSERS: Array[Method]
+
+      @request: Jira::Request
+
+      @rand_proc: _Rand
+
+      def initialize: (request: Jira::Request, ?rand_proc: _Rand) -> void
+
+      def retryable?: (error: Exception, method: String | Symbol, response: HTTParty::Response?, retries_left: Integer) -> bool
+
+      def wait_seconds: (response: HTTParty::Response?, retries_left: Integer) -> (Float | Integer)
+
+      private
+
+      def parse_retry_after: (HTTParty::Response? response) -> Float?
+
+      def parse_rate_limit_reset: (HTTParty::Response? response) -> Float?
+
+      def parse_seconds_or_timestamp: (untyped value) -> Float?
+
+      def parse_datetime_string: (String value) -> Float?
+
+      def parse_time: (Method parser, String value) -> Time?
+
+      def seconds_until: (Float epoch) -> Float
+
+      def exponential_backoff_wait: (Integer retries_left) -> (Float | Integer)
+
+      def response_has_rate_limit_hint?: (HTTParty::Response? response) -> bool
+
+      def ratelimit_retries: () -> Integer
+
+      def ratelimit_base_delay: () -> (Float | Integer)
+
+      def ratelimit_max_delay: () -> (Float | Integer)
+    end
+  end
+end

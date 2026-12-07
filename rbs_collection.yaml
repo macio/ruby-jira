@@ -13,7 +13,13 @@ sources:
 # A directory to install the downloaded RBSs
 path: .gem_rbs_collection
 
-# gems:
-#   # If you want to avoid installing rbs files for gems, you can specify them here.
-#   - name: GEM_NAME
-#     ignore: true
+gems:
+  # Standard libraries required by lib/ (keep in sync with sig/manifest.yaml)
+  - name: json
+  - name: uri
+  - name: time
+  - name: yaml
+  - name: logger
+  # multi_xml (an httparty dependency) ships signatures that clash with the psych stdlib ones
+  - name: multi_xml
+    ignore: true

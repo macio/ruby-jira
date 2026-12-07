@@ -1,0 +1,11 @@
+module Jira
+  module ADF
+    type node = Hash[Symbol, untyped]
+
+    def self.from_text: (String? text) -> node
+
+    private def self.paragraph_node: (String text) -> node
+
+    private def self.inline_nodes: (String text) -> Array[node]
+  end
+end

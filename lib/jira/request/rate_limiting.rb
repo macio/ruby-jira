@@ -129,13 +129,16 @@ module Jira
       # base_delay * 2^attempt, capped at max_delay, multiplied by rand(0.7..1.3).
       def exponential_backoff_wait(retries_left)
         retry_attempt = ratelimit_retries - retries_left
-        backoff = [ratelimit_base_delay * (2**retry_attempt), ratelimit_max_delay].min
+        multiplier = 2**retry_attempt #: Integer
+        backoff = [ratelimit_base_delay * multiplier, ratelimit_max_delay].min
         jitter_factor = @rand_proc.call(JITTER_RANGE)
         [backoff * jitter_factor, ratelimit_max_delay].min
       end
 
       def response_has_rate_limit_hint?(response)
-        headers = response&.headers || {}
+        headers = response&.headers
+        return false unless headers
+
         headers.key?("Retry-After") || headers.key?("X-RateLimit-Reset") || headers.key?("RateLimit-Reset")
       end
 

@@ -188,10 +188,14 @@ module Jira
     #   @raise [Jira::Error::MissingCredentials] if the endpoint or credentials are not set
     HTTP_METHODS.each do |method|
       define_method(method) do |path, options = {}|
+        # @type self: Jira::Request
         execute_request(method, path, options)
       end
 
-      define_method("agile_#{method}") { |path, opts = {}| execute_request(method, path, opts, api_path: UrlBuilder::AGILE_API_PATH) }
+      define_method("agile_#{method}") do |path, opts = {}|
+        # @type self: Jira::Request
+        execute_request(method, path, opts, api_path: UrlBuilder::AGILE_API_PATH)
+      end
     end
 
     # Validate that the endpoint and credentials are configured
@@ -240,6 +244,8 @@ module Jira
     end
 
     def perform_request_with_retry(method, path, params, retries_left, api_path: UrlBuilder::PLATFORM_API_PATH)
+      # Only validate! raises the rescued errors, so the response is always set in the rescue clause.
+      # @type var response: HTTParty::Response
       response = perform_request(method, path, params, api_path:)
       validate!(response)
     rescue Jira::Error::TooManyRequests, Jira::Error::ServiceUnavailable => e
@@ -258,11 +264,11 @@ module Jira
         result.next_page_fetcher = next_page_lambda(method:, path:, options:, key: :startAt, api_path:)
       when CursorPaginatedResponse
         return unless result.fetcher_based_pagination?
-        return if result.cursor_parameter_key.nil?
 
-        result.next_page_fetcher = next_page_lambda(
-          method:, path:, options:, key: result.cursor_parameter_key, api_path:
-        )
+        key = result.cursor_parameter_key
+        return if key.nil?
+
+        result.next_page_fetcher = next_page_lambda(method:, path:, options:, key:, api_path:)
       end
     end
 
