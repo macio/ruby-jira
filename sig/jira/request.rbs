@@ -35,7 +35,7 @@ module Jira
     attr_accessor ratelimit_base_delay: (Float | Integer)?
     attr_accessor ratelimit_max_delay: (Float | Integer)?
 
-    def self.parse: (String? body) -> untyped
+    def self.parse: (String? body) -> Jira::Request::ResponseParser::parsed
 
     def self.decode: (String? response) -> untyped
 
