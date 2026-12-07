@@ -13,7 +13,7 @@ module Jira
 
       def initialize: (request: Jira::Request, authenticator: Authenticator) -> void
 
-      def build: (String path, ?api_path: String) -> String
+      def build: (_ToS path, ?api_path: String) -> String
 
       def api_request_path: () -> String
 
@@ -23,7 +23,7 @@ module Jira
 
       def normalized_endpoint: () -> String
 
-      def normalize_path: (String path) -> String
+      def normalize_path: (_ToS path) -> String
     end
 
     class ParamsBuilder

@@ -20,7 +20,7 @@ module Jira
 
       def initialize: (request: Jira::Request, ?rand_proc: _Rand) -> void
 
-      def retryable?: (error: Exception, method: String | Symbol, response: HTTParty::Response?, retries_left: Integer) -> bool
+      def retryable?: (error: Jira::Error::ResponseError, method: String | Symbol, response: HTTParty::Response?, retries_left: Integer) -> bool
 
       def wait_seconds: (response: HTTParty::Response?, attempt: Integer) -> (Float | Integer)
 
