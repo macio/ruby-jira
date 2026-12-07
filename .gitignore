@@ -1,6 +1,7 @@
 /.bundle/
 /.claude/
 /.yardoc
+/.gem_rbs_collection/
 /_yardoc/
 /coverage/
 /doc/

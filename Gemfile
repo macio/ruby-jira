@@ -8,6 +8,7 @@ gem "rake", "~> 13.0"
 
 group :development, :test do
   gem "dotenv", require: false
+  gem "rbs", "~> 4.2", require: false
   gem "rspec", require: false
   gem "rubocop", require: false
   gem "rubocop-performance", require: false
@@ -15,6 +16,7 @@ group :development, :test do
   gem "rubocop-rspec", require: false
   gem "shoulda-matchers", require: false
   gem "simplecov", require: false
+  gem "steep", "~> 2.1", require: false
   gem "webmock", require: false
   gem "yard-lint", require: false
 end

@@ -1,0 +1,100 @@
+---
+path: ".gem_rbs_collection"
+gems:
+- name: bigdecimal
+  version: 4.1.0
+  source:
+    type: rubygems
+- name: coderay
+  version: '1.1'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: c90650f0057fd3d8759d4c2e15363b730ff185e6
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
+- name: csv
+  version: '3.3'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: c90650f0057fd3d8759d4c2e15363b730ff185e6
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
+- name: fileutils
+  version: '0'
+  source:
+    type: stdlib
+- name: forwardable
+  version: '0'
+  source:
+    type: stdlib
+- name: httparty
+  version: '0.18'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: c90650f0057fd3d8759d4c2e15363b730ff185e6
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
+- name: io-console
+  version: '0'
+  source:
+    type: stdlib
+- name: method_source
+  version: '1.1'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: c90650f0057fd3d8759d4c2e15363b730ff185e6
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
+- name: mini_mime
+  version: '0.1'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: c90650f0057fd3d8759d4c2e15363b730ff185e6
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
+- name: multi_xml
+  version: 0.8.1
+  source:
+    type: rubygems
+- name: net-http
+  version: '0'
+  source:
+    type: stdlib
+- name: net-protocol
+  version: '0'
+  source:
+    type: stdlib
+- name: rake
+  version: '13.4'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: c90650f0057fd3d8759d4c2e15363b730ff185e6
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
+- name: singleton
+  version: '0'
+  source:
+    type: stdlib
+- name: stringio
+  version: '0'
+  source:
+    type: stdlib
+- name: strscan
+  version: '0'
+  source:
+    type: stdlib
+- name: timeout
+  version: '0'
+  source:
+    type: stdlib
+- name: uri
+  version: '0'
+  source:
+    type: stdlib
+gemfile_lock_path: Gemfile.lock
