@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-07
+
+### Added
+
+- Ship RBS signatures and type check with Steep (#33) ([edfe0a1](https://github.com/macio/ruby-jira/commit/edfe0a1817e14cb4875352ce681663e6b15c2526))
+
+### Fixed
+
+- Align three RBS signatures with their code and YARD tags (#34) ([d13b8e6](https://github.com/macio/ruby-jira/commit/d13b8e6fa4e038e900ddef0ff3e173f4ba032151))
+
 ## [0.8.0] - 2026-12-01
 
 ### Changed
@@ -85,6 +95,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add initial ruby-jira Jira API client gem ([09c7c53](https://github.com/macio/ruby-jira/commit/09c7c5302cec9ccd079d85f0c46466f53775e9da))
 
+[0.9.0]: https://github.com/macio/ruby-jira/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/macio/ruby-jira/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/macio/ruby-jira/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/macio/ruby-jira/compare/v0.5.0...v0.6.0
