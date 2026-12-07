@@ -116,10 +116,13 @@ module Jira
     #
     # @param link [String] absolute URL, e.g. a +nextPage+ value
     # @return [String] request URI relative to {Jira::Request#api_request_path}
+    # @raise [Jira::Error::Pagination] if no client is set
     def client_relative_path(link)
-      client_endpoint_path = @client.api_request_path # steep:ignore NoMethod
+      client = @client
+      raise Error::Pagination, "client not set on PaginatedResponse" unless client
+
       uri = URI.parse(link) #: URI::HTTP
-      uri.request_uri.sub(client_endpoint_path, "")
+      uri.request_uri.sub(client.api_request_path, "")
     end
 
     private

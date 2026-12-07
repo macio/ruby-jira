@@ -108,5 +108,10 @@ RSpec.describe Jira::PaginatedResponse do
 
       expect(result).to eq("/project/search?startAt=50")
     end
+
+    it "raises Jira::Error::Pagination when no client is set" do
+      expect { paginated_response.client_relative_path("https://jira.atlassian.net/rest/api/3/project/search") }
+        .to raise_error(Jira::Error::Pagination, /client not set/)
+    end
   end
 end
