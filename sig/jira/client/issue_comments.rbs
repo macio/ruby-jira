@@ -1,0 +1,17 @@
+module Jira
+  class Client
+    module IssueComments : Jira::Request, Jira::Client::_UrlEncode
+      def comments_by_ids: (?params payload, ?params options) -> Jira::PaginatedResponse
+
+      def issue_comments: (Integer | String issue_id_or_key, ?params options) -> Jira::PaginatedResponse
+
+      def add_comment: (Integer | String issue_id_or_key, ?params payload, ?params options) -> Jira::ObjectifiedHash
+
+      def issue_comment: (Integer | String issue_id_or_key, Integer | String comment_id, ?params options) -> Jira::ObjectifiedHash
+
+      def update_comment: (Integer | String issue_id_or_key, Integer | String comment_id, ?params payload, ?params options) -> Jira::ObjectifiedHash
+
+      def delete_comment: (Integer | String issue_id_or_key, Integer | String comment_id) -> nil
+    end
+  end
+end

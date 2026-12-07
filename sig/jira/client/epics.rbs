@@ -1,0 +1,19 @@
+module Jira
+  class Client
+    module Epics : Jira::Request, Jira::Client::_UrlEncode
+      def issues_without_epic: (?params options) -> Jira::PaginatedResponse
+
+      def unassign_issues_from_epic: (issues: Array[String]) -> nil
+
+      def epic: (Integer | String epic_id_or_key) -> Jira::ObjectifiedHash
+
+      def update_epic: (Integer | String epic_id_or_key, ?params payload) -> Jira::ObjectifiedHash
+
+      def epic_issues: (Integer | String epic_id_or_key, ?params options) -> Jira::PaginatedResponse
+
+      def move_issues_to_epic: (Integer | String epic_id_or_key, issues: Array[String]) -> nil
+
+      def rank_epic: (Integer | String epic_id_or_key, ?params payload) -> nil
+    end
+  end
+end

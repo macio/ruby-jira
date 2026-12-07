@@ -1,0 +1,13 @@
+module Jira
+  class Client
+    module ProjectProperties : Jira::Request, Jira::Client::_UrlEncode
+      def project_property_keys: (Integer | String project_id_or_key) -> Jira::ObjectifiedHash
+
+      def project_property: (Integer | String project_id_or_key, String property_key) -> Jira::ObjectifiedHash
+
+      def set_project_property: (Integer | String project_id_or_key, String property_key, ?params payload) -> nil
+
+      def delete_project_property: (Integer | String project_id_or_key, String property_key) -> nil
+    end
+  end
+end

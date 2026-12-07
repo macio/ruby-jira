@@ -1,0 +1,11 @@
+module Jira
+  class Client
+    module Filters : Jira::Request, Jira::Client::_UrlEncode
+      def my_filters: (?params options) -> Array[Jira::ObjectifiedHash]
+
+      def filter: (Integer | String id, ?params options) -> Jira::ObjectifiedHash
+
+      def filter_search: (?params options) -> Jira::PaginatedResponse
+    end
+  end
+end

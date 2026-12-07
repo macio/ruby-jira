@@ -1,0 +1,7 @@
+module Jira
+  class Client
+    module IssueChangelogs : Jira::Request, Jira::Client::_UrlEncode
+      def issue_changelogs_by_ids: (Integer | String issue_id_or_key, Array[Integer] changelog_ids) -> Jira::PaginatedResponse
+    end
+  end
+end

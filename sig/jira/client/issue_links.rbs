@@ -1,0 +1,13 @@
+module Jira
+  class Client
+    module IssueLinks : Jira::Request, Jira::Client::_UrlEncode
+      def create_issue_link: (?params payload) -> nil
+
+      def issue_link: (Integer | String link_id) -> Jira::ObjectifiedHash
+
+      def delete_issue_link: (Integer | String link_id) -> nil
+
+      def issue_link_types: () -> Jira::ObjectifiedHash
+    end
+  end
+end

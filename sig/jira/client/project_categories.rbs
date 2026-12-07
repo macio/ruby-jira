@@ -1,0 +1,15 @@
+module Jira
+  class Client
+    module ProjectCategories : Jira::Request, Jira::Client::_UrlEncode
+      def project_categories: () -> Array[Jira::ObjectifiedHash]
+
+      def create_project_category: (?params payload) -> Jira::ObjectifiedHash
+
+      def project_category: (Integer | String id) -> Jira::ObjectifiedHash
+
+      def update_project_category: (Integer | String id, ?params payload) -> Jira::ObjectifiedHash
+
+      def delete_project_category: (Integer | String id) -> nil
+    end
+  end
+end

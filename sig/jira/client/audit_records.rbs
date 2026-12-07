@@ -1,0 +1,7 @@
+module Jira
+  class Client
+    module AuditRecords : Jira::Request, Jira::Client::_UrlEncode
+      def audit_records: (?params options) -> Jira::ObjectifiedHash
+    end
+  end
+end

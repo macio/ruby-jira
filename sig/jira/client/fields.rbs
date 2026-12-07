@@ -1,0 +1,19 @@
+module Jira
+  class Client
+    module Fields : Jira::Request, Jira::Client::_UrlEncode
+      def fields: (?params options) -> Array[Jira::ObjectifiedHash]
+
+      def field_search: (?params options) -> Jira::PaginatedResponse
+
+      def issue_types: () -> Array[Jira::ObjectifiedHash]
+
+      def priorities: () -> Array[Jira::ObjectifiedHash]
+
+      def statuses: () -> Array[Jira::ObjectifiedHash]
+
+      def resolutions: () -> Array[Jira::ObjectifiedHash]
+
+      def labels: (?params options) -> Jira::PaginatedResponse
+    end
+  end
+end

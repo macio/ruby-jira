@@ -1,0 +1,13 @@
+module Jira
+  class Client
+    module Attachments : Jira::Request, Jira::Client::_UrlEncode
+      def add_attachment: (Integer | String issue_id_or_key, String file_path) -> Array[Jira::ObjectifiedHash]
+
+      def attachment: (Integer | String id) -> Jira::ObjectifiedHash
+
+      def attachment_content: (Integer | String id) -> String
+
+      def delete_attachment: (Integer | String id) -> nil
+    end
+  end
+end

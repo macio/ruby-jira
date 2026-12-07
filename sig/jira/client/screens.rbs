@@ -1,0 +1,7 @@
+module Jira
+  class Client
+    module Screens : Jira::Request, Jira::Client::_UrlEncode
+      def screens: (?params options) -> Jira::PaginatedResponse
+    end
+  end
+end

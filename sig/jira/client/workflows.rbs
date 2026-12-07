@@ -1,0 +1,7 @@
+module Jira
+  class Client
+    module Workflows : Jira::Request, Jira::Client::_UrlEncode
+      def workflows: (?params options) -> Jira::PaginatedResponse
+    end
+  end
+end

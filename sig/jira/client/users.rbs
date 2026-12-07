@@ -1,0 +1,13 @@
+module Jira
+  class Client
+    module Users : Jira::Request, Jira::Client::_UrlEncode
+      def myself: (?params options) -> Jira::ObjectifiedHash
+
+      def user: (String account_id, ?params options) -> Jira::ObjectifiedHash
+
+      def user_search: (String query, ?params options) -> Array[Jira::ObjectifiedHash]
+
+      def user_assignable_search: (?params options) -> Array[Jira::ObjectifiedHash]
+    end
+  end
+end

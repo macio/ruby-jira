@@ -1,0 +1,15 @@
+module Jira
+  class Client
+    module TimeTracking : Jira::Request, Jira::Client::_UrlEncode
+      def time_tracking_provider: () -> Jira::ObjectifiedHash
+
+      def select_time_tracking_provider: (?params payload) -> nil
+
+      def time_tracking_providers: () -> Array[Jira::ObjectifiedHash]
+
+      def time_tracking_settings: () -> Jira::ObjectifiedHash
+
+      def set_time_tracking_settings: (?params payload) -> Jira::ObjectifiedHash
+    end
+  end
+end

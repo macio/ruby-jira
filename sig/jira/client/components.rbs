@@ -1,0 +1,15 @@
+module Jira
+  class Client
+    module Components : Jira::Request, Jira::Client::_UrlEncode
+      def create_component: (?params payload) -> Jira::ObjectifiedHash
+
+      def component: (Integer | String id) -> Jira::ObjectifiedHash
+
+      def update_component: (Integer | String id, ?params payload) -> Jira::ObjectifiedHash
+
+      def delete_component: (Integer | String id) -> nil
+
+      def project_components: (Integer | String project_id_or_key) -> Array[Jira::ObjectifiedHash]
+    end
+  end
+end

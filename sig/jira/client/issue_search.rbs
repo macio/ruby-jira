@@ -1,0 +1,15 @@
+module Jira
+  class Client
+    module IssueSearch : Jira::Request, Jira::Client::_UrlEncode
+      def issue_picker: (?params options) -> Jira::ObjectifiedHash
+
+      def match_issues: (?params payload) -> Jira::ObjectifiedHash
+
+      def approximate_issue_count: (?params payload) -> Jira::ObjectifiedHash
+
+      def search_issues_jql: (?params options) -> Jira::CursorPaginatedResponse
+
+      def search_issues_jql_post: (?params payload) -> Jira::CursorPaginatedResponse
+    end
+  end
+end
